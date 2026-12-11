@@ -116,7 +116,7 @@ main{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px) 40px}
 </style>
 <main id="app">
 
-<section class="step" id="krok-1" aria-labelledby="h1" hidden>
+<section class="step" id="s-krok-1" aria-labelledby="h1" hidden>
   <p class="kick"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="9" y="5" width="22" height="30" rx="3"/><path d="M14 11h12M14 15h8M20 25v4M17 27h6"/></svg>Krok 1 z 3 · parametr A</p>
   <h1 id="h1" tabindex="-1">Jaką moc ma obecny falownik?</h1>
   <p class="lead">Falownik sieciowy, który pracuje dziś u prosumenta. Moc znajdziesz na tabliczce znamionowej lub w aplikacji monitoringu.</p>
@@ -130,7 +130,7 @@ main{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px) 40px}
   <div class="nav"><button class="btn pri" type="button" data-next="A">Dalej</button></div>
 </section>
 
-<section class="step" id="krok-2" aria-labelledby="h2" hidden>
+<section class="step" id="s-krok-2" aria-labelledby="h2" hidden>
   <ul class="have" data-have></ul>
   <p class="kick"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v32M11 9h18M13 15h14M11 9l9 7 9-7M15 36h10"/><circle cx="11" cy="9" r="1.4"/><circle cx="29" cy="9" r="1.4"/></svg>Krok 2 z 3 · parametr B</p>
   <h1 id="h2" tabindex="-1">Jaka jest moc przyłączeniowa?</h1>
@@ -146,7 +146,7 @@ main{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px) 40px}
   <p class="hint" style="text-align:center"><button class="btn link" type="button" id="skipB">Nie znam mocy przyłączeniowej – pomiń</button></p>
 </section>
 
-<section class="step" id="krok-3" aria-labelledby="h3" hidden>
+<section class="step" id="s-krok-3" aria-labelledby="h3" hidden>
   <ul class="have" data-have></ul>
   <p class="kick"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M8 28 13 10h22l-5 18z"/><path d="M10.5 19h22M19 10l-3 18M27 10l-3 18M20 28v6M14 34h12"/></svg>Krok 3 z 3 · parametr C</p>
   <h1 id="h3" tabindex="-1">Jaka jest łączna moc modułów PV?</h1>
@@ -261,7 +261,7 @@ main{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px) 40px}
 .none .card{margin-top:16px}
 .none ul{padding-left:18px;margin:8px 0 0;color:var(--ink2)}
 </style>
-<section class="res" id="wynik" aria-labelledby="hr" hidden>
+<section class="res" id="s-wynik" aria-labelledby="hr" hidden>
   <div id="resOk">
     <div class="rhead">
       <div><h1 id="hr" tabindex="-1">Rekomendowany zestaw Solplanet</h1><p id="rsub"></p></div>
@@ -531,14 +531,14 @@ function show(name) {
   if (STEPS.indexOf(name) < 0) name = 'krok-1';
   if (name === 'wynik' && firstMissing() !== 'wynik') name = firstMissing();
   shown = name;
-  STEPS.forEach(s => { $('#' + s).hidden = s !== name; });
+  STEPS.forEach(s => { $('#s-' + s).hidden = s !== name; });
   const idx = STEPS.indexOf(name);
   $$('#prog li').forEach((li, i) => { li.classList.toggle('on', i === idx); li.classList.toggle('done', i < idx); li.querySelector('button').setAttribute('aria-current', i === idx ? 'step' : 'false'); });
   haveList();
   if (name === 'wynik') renderResult();
   window.scrollTo(0, 0);
   if (show.ready) try { document.querySelector('.top').scrollIntoView({ block: 'start' }); } catch (e) {}
-  const h = name === 'wynik' ? $(st.r && st.r.ok ? '#hr' : '#hrn') : $('#' + name + ' h1'); if (h && show.ready) h.focus({ preventScroll: true });
+  const h = name === 'wynik' ? $(st.r && st.r.ok ? '#hr' : '#hrn') : $('#s-' + name + ' h1'); if (h && show.ready) h.focus({ preventScroll: true });
 }
 function go(name) { show(name); try { if (location.hash !== '#' + shown) location.hash = shown; } catch (e) {} }
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1) || 'krok-1'; if (h !== shown) show(h); });
@@ -560,7 +560,7 @@ document.addEventListener('click', e => {
   if (t.classList.contains('chip') && t.closest('.chips[data-f]')) { const f = t.closest('.chips').dataset.f; setInput(f, parse(t.dataset.v)); validate(f); return; }
   if (t.dataset.d && t.dataset.f) { const f = t.dataset.f, cur = parse($('#' + f).value) || 0, d = parseFloat(t.dataset.d); let v = Math.round((cur + d) / Math.abs(d)) * Math.abs(d); v = Math.max(LIM[f][0], Math.min(LIM[f][1], Math.round(v * 100) / 100)); setInput(f, v); validate(f); return; }
   if (t.dataset.next) { next(t.dataset.next); return; }
-  if (t.hasAttribute('data-back')) { const s = t.closest('section').id; go(STEPS[Math.max(0, STEPS.indexOf(s) - 1)]); return; }
+  if (t.hasAttribute('data-back')) { const s = t.closest('section').id.slice(2); go(STEPS[Math.max(0, STEPS.indexOf(s) - 1)]); return; }
   if (t.dataset.go) { go(t.dataset.go); return; }
 });
 $('#skipB').addEventListener('click', () => { st.B = null; st.Bskip = true; st.r = null; setInput('B', null); save(); go('krok-3'); });
