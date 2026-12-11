@@ -1,0 +1,25 @@
+{
+  "name": "Solplanet – dobór falownika i magazynu AP-H",
+  "short_name": "Solplanet dobór",
+  "description": "Dobór falownika hybrydowego Solplanet i magazynu energii AP-H do modernizacji instalacji PV.",
+  "lang": "pl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f3f6",
+  "theme_color": "#1628D4",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

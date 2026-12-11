@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solplanet – dobór falownika hybrydowego i magazynu AP-H</title>
+<meta name="theme-color" content="#1628D4">
+<meta name="description" content="Dobór falownika hybrydowego Solplanet i magazynu energii AP-H do modernizacji istniejącej instalacji PV. Narzędzie dla instalatorów.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Solplanet – dobór falownika hybrydowego i magazynu AP-H">
+<meta property="og:description" content="Narzędzie dla instalatorów: 3 pytania i gotowy zestaw Solplanet do modernizacji instalacji PV.">
+<meta property="og:image" content="https://bartraab-lgtm.github.io/solplanet-dobor/og-image.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Solplanet dobór">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: pewny, czysty, nowoczesny – jak Solplanet: krótko, konkretnie, bez efektów.
+   IDEA: karta doboru z teczki handlowca, która składa zestaw na oczach klienta.
+   PICTURE: dom z modułami PV, falownik w kolorze Morandi blue i wieża AP-H z dokładną liczbą modułów.
+   COLOUR and TYPE: gradient #FF254F→#1628D4 (30–60°), szarości marki, Morandi blue #637d96; DM Sans 400/500 (zamiennik Circular Book), bez wersalików i pogrubień.
+   LAYOUT: kreator jednokolumnowy na telefonie; wynik w dwóch kolumnach na tablecie. */
+:root{--bg:#f3f3f6;--card:#fff;--ink:#2b2b34;--ink2:#4a4a50;--muted:#6d7077;--line:#e2e2e9;--soft:#ececf2;--blue:#1628D4;--blue-t:#1628D4;--red:#FF254F;--red-t:#e0123d;--mor:#637d96;--sh:0 1px 2px rgba(43,43,52,.06),0 10px 30px rgba(43,43,52,.07);--sky:rgba(255,37,79,.10);--sky2:rgba(22,40,212,.10);--mod:#eef1f5;--modl:#c5ced8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121218;--card:#1b1b23;--ink:#ececf1;--ink2:#cfcfd8;--muted:#9c9ca7;--line:#2e2e39;--soft:#25252f;--blue-t:#9aa3ff;--red-t:#ff6f8b;--sh:none;--sky:rgba(255,37,79,.16);--sky2:rgba(22,40,212,.22);--mod:#dfe4ea;--modl:#aab4c0;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121218;--card:#1b1b23;--ink:#ececf1;--ink2:#cfcfd8;--muted:#9c9ca7;--line:#2e2e39;--soft:#25252f;--blue-t:#9aa3ff;--red-t:#ff6f8b;--sh:none;--sky:rgba(255,37,79,.16);--sky2:rgba(22,40,212,.22);--mod:#dfe4ea;--modl:#aab4c0;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "DM Sans",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:400;margin:0;text-wrap:balance;line-height:1.08;letter-spacing:-.01em}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue-t);outline-offset:2px}
+h1:focus{outline:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sp-logo" viewBox="468.6 389.2 254 65.6"><path fill="currentColor" d="M 507.171875 389.992188 C 509.691406 399.621094 510.746094 408.808594 509.949219 417.5625 C 518.714844 417.9375 527.332031 419.617188 535.421875 422.703125 C 536.113281 420.761719 535.6875 418.503906 534.136719 416.953125 Z M 506.714844 417.488281 C 506.441406 407.421875 504.097656 398.023438 498.617188 389.628906 L 471.292969 416.957031 C 469.296875 418.949219 469.160156 422.125 470.882812 424.277344 C 482.386719 419.765625 494.648438 417.414062 506.714844 417.488281 M 534.945312 423.710938 C 526.933594 421.433594 518.347656 420.40625 509.535156 421.007812 C 508.878906 425.386719 507.730469 429.660156 506.042969 433.820312 C 511.894531 433.558594 517.972656 433.835938 524.195312 434.679688 L 534.140625 424.738281 C 534.453125 424.421875 534.722656 424.078125 534.945312 423.710938 M 524.007812 434.871094 C 509.140625 434.863281 498.589844 438.734375 490.9375 444.382812 L 498.824219 452.269531 C 500.960938 454.410156 504.464844 454.410156 506.605469 452.269531 Z M 484.164062 437.609375 C 490.777344 435.496094 497.988281 434.214844 505.59375 433.839844 C 506.238281 429.558594 506.636719 425.355469 506.722656 421.257812 C 497.046875 422.296875 487.128906 425.335938 477.433594 430.878906 Z M 721.074219 430.082031 C 719.074219 431.132812 713.859375 432.105469 714.289062 428.671875 L 715.109375 422.070312 L 721.769531 422.070312 L 722.140625 418.351562 L 715.582031 418.351562 L 715.988281 415.160156 L 709.601562 415.160156 L 709.195312 418.351562 L 704.546875 418.351562 L 704.175781 422.070312 L 708.722656 422.070312 L 707.738281 429.800781 C 706.855469 436.621094 716.546875 435.792969 720.328125 433.316406 Z M 687.820312 424.410156 C 687.933594 425.164062 699.519531 424.472656 697.546875 419.953125 C 694.785156 415.773438 688.253906 419.894531 687.820312 424.410156 M 696.40625 414.933594 C 708.085938 416.445312 701.394531 430.054688 687.8125 427.886719 C 687.996094 433.546875 698.71875 431.070312 701.277344 430.226562 L 700.640625 433.605469 C 693.328125 436.4375 680.648438 436.164062 681.25 425.21875 C 681.648438 418.027344 689.5 414.039062 696.40625 414.933594 M 604.363281 428.804688 C 604.234375 430.703125 608.402344 430.980469 611.652344 429.96875 C 614.4375 429.105469 616.941406 424.601562 614.554688 421.613281 C 612.664062 419.242188 606.839844 419.261719 604.945312 422.109375 Z M 618.542969 417.71875 C 626.042969 425.144531 617.339844 438.335938 603.832031 434.125 L 602.898438 443.476562 L 596.679688 443.476562 L 598.886719 420.773438 C 600.679688 415.554688 613.550781 412.78125 618.542969 417.71875 M 559.574219 421.933594 C 556.175781 419.945312 554.796875 418.410156 554.742188 416.773438 C 554.710938 415.824219 555.59375 414.925781 556.757812 414.566406 C 560.011719 413.5625 563.0625 414.722656 565.308594 415.5 L 567.730469 412 C 564.121094 410.460938 556.691406 408.300781 551.910156 411.066406 C 545.527344 414.753906 548.730469 421.058594 552.3125 423.226562 C 554.347656 424.460938 558.1875 426.863281 557.589844 428.902344 C 556.40625 432.734375 549.429688 431.578125 547.773438 431.003906 C 546.53125 430.570312 545.613281 430.195312 544.78125 429.546875 L 544.582031 434.570312 C 545.738281 434.898438 547.042969 435.128906 548.472656 435.378906 C 561.121094 437.625 571.613281 429.003906 559.574219 421.933594 M 594.636719 435.054688 L 597.132812 410.113281 L 590.691406 410.113281 L 588.191406 435.054688 Z M 629.132812 435.054688 L 631.632812 410.113281 L 625.1875 410.113281 L 622.691406 435.054688 Z M 652.40625 435.054688 L 653.890625 420.621094 C 654.808594 411.714844 631.035156 413.875 632.429688 428.351562 C 633.113281 435.441406 640.390625 435.304688 644.078125 434.453125 L 644.457031 430.914062 C 633.269531 431.84375 638.574219 417.554688 647.8125 420.703125 L 646.167969 435.054688 Z M 677.902344 435.054688 L 679.265625 420.789062 C 679.972656 413.363281 667.246094 414.710938 663.222656 418.832031 L 663.582031 415.246094 L 657.175781 415.242188 L 655.167969 435.054688 L 661.601562 435.054688 L 662.640625 424.507812 C 663.199219 418.589844 673.171875 418.027344 672.683594 422.878906 L 671.457031 435.054688 Z M 585.699219 430.011719 L 585.707031 430.015625 Z M 581.128906 428.097656 L 585.699219 430.011719 C 583.964844 433.152344 580.664062 435.304688 576.824219 435.304688 C 571.207031 435.304688 566.648438 430.75 566.648438 425.125 C 566.648438 419.507812 571.207031 414.953125 576.824219 414.953125 C 582.445312 414.953125 587 419.507812 587 425.125 C 587 426.90625 586.503906 428.554688 585.699219 430.011719 L 581.519531 427.433594 C 580.628906 426.597656 581.058594 425.675781 582.171875 425.523438 L 586.929688 425.21875 L 582.074219 424.777344 C 580.945312 424.644531 580.753906 423.558594 581.277344 423.128906 L 585.667969 420.253906 L 580.824219 422.3125 C 580.074219 422.460938 579.488281 421.984375 579.671875 421.28125 L 582.050781 416.453125 L 578.886719 420.707031 C 578.277344 421.273438 577.4375 421.015625 577.339844 420.132812 L 576.855469 415.011719 L 576.367188 420.132812 C 576.277344 421.015625 575.429688 421.273438 574.824219 420.707031 L 571.65625 416.453125 L 574.035156 421.28125 C 574.21875 421.984375 573.632812 422.460938 572.886719 422.3125 L 568.039062 420.253906 L 572.429688 423.128906 C 572.957031 423.558594 572.761719 424.644531 571.632812 424.777344 L 566.777344 425.21875 L 571.539062 425.523438 C 572.648438 425.675781 573.078125 426.597656 572.1875 427.433594 L 568.003906 430.015625 L 572.578125 428.097656 C 573.835938 427.722656 574.304688 428.707031 573.824219 429.582031 L 571.792969 433.851562 L 574.640625 429.976562 C 575.132812 429.183594 576.253906 429.160156 576.398438 430.21875 L 576.859375 435.21875 L 577.3125 430.21875 C 577.453125 429.160156 578.578125 429.183594 579.066406 429.976562 L 581.914062 433.851562 L 579.882812 429.582031 C 579.40625 428.707031 579.875 427.722656 581.128906 428.097656"/></symbol>
+  <symbol id="sp-iso" viewBox="562.66 388.86 67.96 65.79"><path fill="currentColor" d="M 565.292969 416.695312 C 563.300781 418.683594 563.164062 421.859375 564.882812 424.015625 C 576.386719 419.503906 588.652344 417.152344 600.71875 417.222656 C 600.441406 407.160156 598.101562 397.761719 592.621094 389.363281 Z M 603.953125 417.300781 C 612.71875 417.675781 621.335938 419.351562 629.425781 422.441406 C 630.117188 420.496094 629.691406 418.242188 628.140625 416.691406 L 601.175781 389.726562 C 603.695312 399.355469 604.75 408.546875 603.953125 417.300781 M 603.539062 420.742188 C 602.882812 425.125 601.734375 429.398438 600.046875 433.554688 C 605.898438 433.296875 611.976562 433.570312 618.199219 434.417969 L 628.144531 424.472656 C 628.453125 424.160156 628.726562 423.8125 628.949219 423.449219 C 622.449219 421.601562 615.570312 420.574219 608.5 420.574219 C 606.855469 420.574219 605.203125 420.628906 603.539062 420.742188 M 571.433594 430.617188 L 578.167969 437.347656 C 584.78125 435.234375 591.992188 433.953125 599.597656 433.574219 C 600.238281 429.296875 600.640625 425.09375 600.726562 420.996094 C 591.050781 422.035156 581.132812 425.074219 571.433594 430.617188 M 584.941406 444.121094 L 592.828125 452.007812 C 594.964844 454.148438 598.46875 454.148438 600.609375 452.007812 L 618.011719 434.605469 C 617.996094 434.605469 617.980469 434.605469 617.96875 434.605469 C 603.125 434.605469 592.585938 438.476562 584.941406 444.121094"/></symbol>
+</svg>
+
+<style>
+.top{background:linear-gradient(125deg,#FF254F 0%,#1628D4 100%);color:#fff}
+.top .in{max-width:1120px;margin:0 auto;padding:14px max(4vw,16px) 0;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.top .logo{display:block;width:132px;height:34px;color:#fff}
+.top .tag{margin-left:auto;font-size:14px;opacity:.9}
+.prog{max-width:1120px;margin:0 auto;padding:14px max(4vw,16px) 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none}
+.prog li{font-size:13px;color:rgba(255,255,255,.75)}
+.prog button{all:unset;cursor:pointer;display:block;width:100%;min-height:32px}
+.prog button::before{content:"";display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.35);margin-bottom:7px}
+.prog li.done button::before,.prog li.on button::before{background:#fff}
+.prog li.on{color:#fff}
+.prog button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:420px){.prog li span{display:none}.prog li.on span{display:inline}}
+</style>
+<header class="top">
+  <div class="in">
+    <svg class="logo" role="img" aria-label="Solplanet"><use href="#sp-logo"/></svg>
+    <span class="tag">Dobór zestawu do modernizacji instalacji PV</span>
+  </div>
+  <ol class="prog" id="prog">
+    <li data-s="krok-1"><button type="button" data-go="krok-1"><span>1. Falownik</span></button></li>
+    <li data-s="krok-2"><button type="button" data-go="krok-2"><span>2. Przyłącze</span></button></li>
+    <li data-s="krok-3"><button type="button" data-go="krok-3"><span>3. Moduły PV</span></button></li>
+    <li data-s="wynik"><button type="button" data-go="wynik"><span>4. Zestaw</span></button></li>
+  </ol>
+</header>
+
+<style>
+main{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px) 40px}
+.step{max-width:600px;margin:0 auto;padding-top:clamp(22px,5vw,44px);animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kick{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;margin:0 0 12px}
+.kick svg{width:34px;height:34px;flex:none;color:var(--blue-t)}
+.step h1{font-size:clamp(28px,6.4vw,40px)}
+.lead{color:var(--ink2);margin:12px 0 22px;max-width:60ch}
+.lead b{font-weight:500;color:var(--ink)}
+.field{display:grid;grid-template-columns:58px minmax(0,1fr) 58px;gap:10px;align-items:stretch;background:var(--card);border-radius:20px;padding:10px;box-shadow:var(--sh);border:1px solid var(--line)}
+.field.bad{border-color:var(--red)}
+.pm{border:0;border-radius:14px;background:var(--soft);font-size:28px;line-height:1;cursor:pointer;min-height:64px}
+.pm:active{transform:scale(.97)}
+.num{display:flex;align-items:baseline;justify-content:center;gap:8px;padding:4px 0}
+.big{width:100%;max-width:5.6ch;border:0;background:transparent;text-align:right;font-size:clamp(36px,9.6vw,56px);line-height:1.1;padding:0;outline:none;font-variant-numeric:tabular-nums}
+.big::placeholder{color:var(--line)}
+.unit{font-size:clamp(17px,4.4vw,22px);color:var(--muted);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer;font-size:15px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.err{color:var(--red-t);font-size:14px;min-height:22px;margin:10px 2px 0}
+.hint{font-size:14px;color:var(--muted);margin:6px 2px 0}
+.calc{margin-top:18px;background:var(--card);border-radius:16px;border:1px solid var(--line)}
+.calc summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;gap:10px;align-items:center;min-height:44px;color:var(--blue-t)}
+.calc summary::-webkit-details-marker{display:none}
+.calc summary::after{content:"+";margin-left:auto;font-size:22px;line-height:1}
+.calc[open] summary::after{content:"–"}
+.calc .bd{padding:0 16px 16px;display:grid;gap:12px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
+.mini{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.mini input{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:20px;min-height:48px;width:100%}
+.calc .out{font-size:15px;color:var(--ink2)}
+.nav{position:sticky;bottom:0;display:flex;gap:10px;padding:18px 0 calc(14px + env(safe-area-inset-bottom));margin-top:18px;background:linear-gradient(to bottom,transparent,var(--bg) 35%)}
+.btn{border:0;border-radius:999px;min-height:52px;padding:0 24px;font-size:17px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.pri{background:linear-gradient(125deg,#FF254F 0%,#1628D4 100%);color:#fff;flex:1}
+.btn.sec{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.btn.link{background:none;color:var(--blue-t);padding:0 8px;min-height:44px;font-size:15px}
+.have{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;list-style:none;font-size:13px;color:var(--muted)}
+.have li{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+</style>
+<main id="app">
+
+<section class="step" id="krok-1" aria-labelledby="h1" hidden>
+  <p class="kick"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="9" y="5" width="22" height="30" rx="3"/><path d="M14 11h12M14 15h8M20 25v4M17 27h6"/></svg>Krok 1 z 3 · parametr A</p>
+  <h1 id="h1" tabindex="-1">Jaką moc ma obecny falownik?</h1>
+  <p class="lead">Falownik sieciowy, który pracuje dziś u prosumenta. Moc znajdziesz na tabliczce znamionowej lub w aplikacji monitoringu.</p>
+  <div class="field" id="fA">
+    <button class="pm" type="button" data-f="A" data-d="-0.5" aria-label="Zmniejsz o 0,5 kW">−</button>
+    <label class="num"><input class="big" id="A" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="0" aria-label="Moc obecnego falownika w kW"><span class="unit">kW</span></label>
+    <button class="pm" type="button" data-f="A" data-d="0.5" aria-label="Zwiększ o 0,5 kW">+</button>
+  </div>
+  <ul class="chips" data-f="A"></ul>
+  <p class="err" id="eA" role="alert"></p>
+  <div class="nav"><button class="btn pri" type="button" data-next="A">Dalej</button></div>
+</section>
+
+<section class="step" id="krok-2" aria-labelledby="h2" hidden>
+  <ul class="have" data-have></ul>
+  <p class="kick"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v32M11 9h18M13 15h14M11 9l9 7 9-7M15 36h10"/><circle cx="11" cy="9" r="1.4"/><circle cx="29" cy="9" r="1.4"/></svg>Krok 2 z 3 · parametr B</p>
+  <h1 id="h2" tabindex="-1">Jaka jest moc przyłączeniowa?</h1>
+  <p class="lead">Wartość z umowy z operatorem sieci (OSD) lub z faktury za energię. Służy do sprawdzenia, czy zestaw mieści się w przyłączu.</p>
+  <div class="field" id="fB">
+    <button class="pm" type="button" data-f="B" data-d="-1" aria-label="Zmniejsz o 1 kW">−</button>
+    <label class="num"><input class="big" id="B" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="0" aria-label="Moc przyłączeniowa w kW"><span class="unit">kW</span></label>
+    <button class="pm" type="button" data-f="B" data-d="1" aria-label="Zwiększ o 1 kW">+</button>
+  </div>
+  <ul class="chips" data-f="B"></ul>
+  <p class="err" id="eB" role="alert"></p>
+  <div class="nav"><button class="btn sec" type="button" data-back>Wstecz</button><button class="btn pri" type="button" data-next="B">Dalej</button></div>
+  <p class="hint" style="text-align:center"><button class="btn link" type="button" id="skipB">Nie znam mocy przyłączeniowej – pomiń</button></p>
+</section>
+
+<section class="step" id="krok-3" aria-labelledby="h3" hidden>
+  <ul class="have" data-have></ul>
+  <p class="kick"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M8 28 13 10h22l-5 18z"/><path d="M10.5 19h22M19 10l-3 18M27 10l-3 18M20 28v6M14 34h12"/></svg>Krok 3 z 3 · parametr C</p>
+  <h1 id="h3" tabindex="-1">Jaka jest łączna moc modułów PV?</h1>
+  <p class="lead">Suma mocy wszystkich modułów na dachu, w kWp. Nie znasz jej? Policz z liczby modułów poniżej.</p>
+  <div class="field" id="fC">
+    <button class="pm" type="button" data-f="C" data-d="-0.5" aria-label="Zmniejsz o 0,5 kWp">−</button>
+    <label class="num"><input class="big" id="C" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0" aria-label="Łączna moc modułów w kWp"><span class="unit">kWp</span></label>
+    <button class="pm" type="button" data-f="C" data-d="0.5" aria-label="Zwiększ o 0,5 kWp">+</button>
+  </div>
+  <ul class="chips" data-f="C"></ul>
+  <p class="err" id="eC" role="alert"></p>
+  <details class="calc" id="calc">
+    <summary>Policz z liczby modułów</summary>
+    <div class="bd">
+      <div class="row2">
+        <label class="mini">Liczba modułów<input id="cN" type="text" inputmode="numeric" placeholder="np. 24" autocomplete="off"></label>
+        <label class="mini">Moc modułu [Wp]<input id="cW" type="text" inputmode="numeric" placeholder="np. 435" autocomplete="off"></label>
+      </div>
+      <ul class="chips" id="cWchips" style="margin:0"></ul>
+      <p class="out" id="cOut">Wpisz liczbę i moc modułów.</p>
+    </div>
+  </details>
+  <div class="nav"><button class="btn sec" type="button" data-back>Wstecz</button><button class="btn pri" type="button" data-next="C">Dobierz zestaw</button></div>
+</section>
+
+<style>
+.res{padding-top:clamp(20px,4vw,40px);animation:in .35s ease both}
+.rhead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 18px;margin-bottom:18px}
+.rhead h1{font-size:clamp(28px,5.6vw,44px)}
+.rhead p{margin:6px 0 0;color:var(--ink2)}
+.rhead .btn{margin-left:auto}
+.grid{display:grid;gap:16px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--sh);border:1px solid var(--line);padding:clamp(16px,3vw,24px)}
+.card h2{font-size:22px;margin-bottom:12px}
+.card h3{font-size:15px;color:var(--muted);margin:0 0 8px}
+.fig{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(125deg,var(--sky) 0%,var(--sky2) 100%),var(--card);border:1px solid var(--line)}
+.fig::before{content:"";display:block;padding-top:58.1%}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig .t{font:400 11px "DM Sans",Arial,sans-serif;fill:var(--ink)}
+.fig .tw{font:500 11px "DM Sans",Arial,sans-serif;fill:#fff}
+.fig .wall{fill:var(--card);stroke:var(--line)}
+.fig .roof{fill:var(--soft);stroke:var(--line)}
+.fig .pan{fill:#25306b}
+.fig .panl{stroke:#6f7bc4;stroke-width:.6}
+.fig .gr{stroke:var(--muted);stroke-width:1.2}
+.fig .mod{fill:var(--mod);stroke:var(--modl);stroke-width:.8}
+.fig .modl{fill:var(--mor);opacity:.55}
+.fig .bcu{fill:var(--mor)}
+.fig .inv{fill:var(--mor)}
+.fig .cab{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.prods{display:grid;gap:16px;margin-top:16px}
+@media(min-width:560px) and (max-width:899px){.prods{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.side{display:grid;gap:16px;align-content:start}
+.pc .tp{font-size:14px;color:var(--muted)}
+.pc .nm{font-size:clamp(21px,4.4vw,27px);line-height:1.15;margin:4px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .sr{font-size:14px;color:var(--ink2)}
+.pc .kv{font-size:clamp(34px,7vw,46px);line-height:1;white-space:nowrap;margin:14px 0 4px;font-variant-numeric:tabular-nums;background:linear-gradient(125deg,#FF254F,#1628D4);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pc .kv{background:linear-gradient(125deg,#ff5c7c,#8f99ff);-webkit-background-clip:text;background-clip:text}}
+:root[data-theme=dark] .pc .kv{background:linear-gradient(125deg,#ff5c7c,#8f99ff);-webkit-background-clip:text;background-clip:text}
+.pc .ks{font-size:14px;color:var(--muted)}
+.spec{margin:14px 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:14px}
+.spec dt{color:var(--muted)}
+.spec dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.spec dd.cd{white-space:normal;overflow-wrap:anywhere;color:var(--muted)}
+.adj .lbl{font-size:14px;color:var(--muted);margin:16px 0 8px}
+.adj .lbl:first-of-type{margin-top:0}
+.var{display:grid;gap:8px}
+.vb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px;cursor:pointer;min-height:52px}
+.vb small{color:var(--muted);font-size:13px;grid-column:1}
+.vb .vp{grid-row:1/3;grid-column:2;align-self:center;font-size:14px;color:var(--ink2);white-space:nowrap}
+.vb[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.vb[aria-pressed=true] .vp{color:var(--blue-t)}
+.chip .star{color:var(--red)}
+.chip[aria-pressed=true] .star{color:#fff}
+.stp{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;align-items:center}
+.stp .pm{min-height:52px;font-size:24px}
+.stp .pm:disabled{opacity:.35;cursor:default}
+.stp .v{text-align:center;line-height:1.25}
+.stp .v b{display:block;font-weight:400;font-size:22px;font-variant-numeric:tabular-nums}
+.stp .v span{font-size:13px;color:var(--muted)}
+.tip{margin-top:12px;border-radius:14px;background:var(--soft);padding:12px 14px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tip p{margin:0;flex:1 1 220px}
+.tip .btn{min-height:40px;padding:0 16px;font-size:14px}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.chk li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:9px 0;border-top:1px solid var(--line)}
+.chk li:first-child{border-top:0}
+.chk .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff;margin-top:1px}
+.chk .ok .ic{background:var(--blue)}
+.chk .no .ic{background:var(--red)}
+.chk .na .ic{background:var(--line);color:var(--muted)}
+.chk .tx{font-size:15px}
+.chk .tx small{display:block;color:var(--muted);font-size:13px}
+.chk .rl{font-size:13px;color:var(--muted);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.chk .act{grid-column:2/4}
+.sub{font-size:14px;color:var(--muted);margin:16px 0 4px}
+.why{color:var(--ink2);font-size:15px;margin:0}
+.why p{margin:0 0 8px}
+.bom{width:100%;border-collapse:collapse;font-size:14px}
+.bom th{font-weight:400;color:var(--muted);text-align:left;padding:6px 0;border-bottom:1px solid var(--line)}
+.bom td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.bom td:last-child,.bom th:last-child{text-align:right;white-space:nowrap}
+.bom code{font:13px/1.3 "DM Sans",Arial,sans-serif;color:var(--muted);overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.acts .btn{flex:1 1 200px}
+.notes{font-size:13px;color:var(--muted);margin:22px 0 0;padding-left:18px;max-width:900px}
+.notes li{margin-bottom:4px}
+.copybox{width:100%;min-height:150px;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:10px;font:14px/1.45 "DM Sans",Arial,sans-serif;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.none{max-width:640px}
+.none .card{margin-top:16px}
+.none ul{padding-left:18px;margin:8px 0 0;color:var(--ink2)}
+</style>
+<section class="res" id="wynik" aria-labelledby="hr" hidden>
+  <div id="resOk">
+    <div class="rhead">
+      <div><h1 id="hr" tabindex="-1">Rekomendowany zestaw Solplanet</h1><p id="rsub"></p></div>
+      <button class="btn link" type="button" id="restore" hidden>Przywróć rekomendację</button>
+    </div>
+    <div class="grid">
+      <div>
+        <div class="fig" id="fig" role="img" aria-label="Ilustracja zestawu: moduły PV, falownik hybrydowy i magazyn energii AP-H"></div>
+        <div class="prods">
+          <article class="card pc">
+            <div class="tp">Falownik hybrydowy</div>
+            <div class="nm" id="pInv"></div>
+            <div class="sr" id="pInvS"></div>
+            <div class="kv" id="pInvK"></div>
+            <div class="ks">moc znamionowa AC · trójfazowy</div>
+            <dl class="spec" id="pInvSpec"></dl>
+          </article>
+          <article class="card pc">
+            <div class="tp">Magazyn energii AP-H</div>
+            <div class="nm" id="pBat"></div>
+            <div class="sr" id="pBatS"></div>
+            <div class="kv" id="pBatK"></div>
+            <div class="ks">pojemność nominalna · LiFePO4</div>
+            <dl class="spec" id="pBatSpec"></dl>
+          </article>
+        </div>
+        <article class="card" style="margin-top:16px">
+          <h2>Dlaczego ten zestaw</h2>
+          <div class="why" id="why"></div>
+        </article>
+      </div>
+      <div class="side">
+        <article class="card adj">
+          <h2>Dopasuj zestaw</h2>
+          <p class="lbl">Moc falownika (zbiór D spełniający A ≤ D ≤ C)</p>
+          <ul class="chips" id="pw" style="margin:0"></ul>
+          <p class="lbl">Wariant falownika</p>
+          <div class="var" id="vr"></div>
+          <p class="lbl">Pojemność magazynu</p>
+          <div class="stp">
+            <button class="pm" type="button" id="bm" aria-label="Mniej modułów">−</button>
+            <div class="v" id="bv" aria-live="polite"></div>
+            <button class="pm" type="button" id="bp" aria-label="Więcej modułów">+</button>
+          </div>
+          <div class="tip" id="tip" hidden></div>
+        </article>
+        <article class="card">
+          <h2>Weryfikacja założeń</h2>
+          <h3>Założenia bezwzględne</h3>
+          <ul class="chk" id="chkH"></ul>
+          <p class="sub">Weryfikacja dodatkowa</p>
+          <ul class="chk" id="chkS"></ul>
+        </article>
+        <article class="card">
+          <h2>Lista komponentów</h2>
+          <table class="bom"><thead><tr><th>Pozycja</th><th>Ilość</th></tr></thead><tbody id="bom"></tbody></table>
+          <p class="hint" style="margin-top:10px">Do pracy z autokonsumpcją potrzebny jest licznik energii – dobierz go zgodnie z instrukcją falownika.</p>
+        </article>
+        <div class="acts">
+          <button class="btn pri" type="button" id="copy">Kopiuj podsumowanie</button>
+          <button class="btn sec" type="button" data-go="krok-1">Zmień dane</button>
+          <button class="btn sec" type="button" id="reset">Nowy dobór</button>
+        </div>
+        <textarea class="copybox" id="copybox" readonly hidden aria-label="Podsumowanie do skopiowania"></textarea>
+      </div>
+    </div>
+  </div>
+  <div class="none" id="resNone" hidden>
+    <h1 id="hrn" tabindex="-1">Brak zestawu spełniającego założenia</h1>
+    <div class="card"><p id="noneWhy" style="margin:0"></p><ul id="noneList"></ul></div>
+    <div class="acts" style="margin-top:16px"><button class="btn pri" type="button" data-go="krok-1">Zmień dane</button><button class="btn sec" type="button" id="reset2">Nowy dobór</button></div>
+  </div>
+  <ul class="notes">
+    <li>Zbiór D: trójfazowe falowniki hybrydowe Solplanet 5–30 kW serii T2, T3, T2‑DG, T3‑DG i TH z cennika Q1 2027 (bez cen). Magazyn: AP‑H, moduły APH5.0 po 5,12 kWh, od 3 do 10 modułów na wieżę.</li>
+    <li>Moc ładowania i rozładowania to wartość orientacyjna z kart katalogowych (napięcie nominalne × maks. prąd baterii); rzeczywista zależy od punktu pracy.</li>
+    <li>Falowniki T2, T3 i TH są trójfazowe. Wymiana falownika i dodanie magazynu wymagają aktualizacji zgłoszenia mikroinstalacji w OSD.</li>
+    <li>Ostateczny projekt sprawdź z instrukcją instalacji i aktualną listą kompatybilności Solplanet.</li>
+  </ul>
+</section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Solplanet retrofit — logika doboru (czyste funkcje, testowane w Node) */
+var SP = (function () {
+  // Stałe magazynu AP-H (karta katalogowa AP-H Series 10–51 kWh, EU 08.2026)
+  var MOD_KWH = 5.12, MOD_V = 51.2, MOD_KW = 2.56, TOWER_A = 50, MIN_MOD = 3, MAX_MOD = 10, USABLE = 0.95;
+  var RATIO = 2.2; // założenie bezwzględne etapu II: E >= 2,2 × C
+
+  // Zbiór zamknięty D — falowniki hybrydowe 5–30 kW z cennika Q1 2027 (aktualne indeksy, bez cen)
+  // battA = łączny maks. prąd baterii, battIn = liczba wejść bateryjnych, pvMax = maks. moc PV [kWp]
+  var SERIES = {
+    'T2': { name: 'ASW H-T2', mppt: 2, mpptA: 20, battA: 30, battIn: 1, vMax: 600, gen: false, over: 1.5 },
+    'T3': { name: 'ASW H-T3', mppt: 3, mpptA: 16, battA: 30, battIn: 1, vMax: 600, gen: false, over: 1.5 },
+    'T2-DG': { name: 'ASW H-T2-DG', mppt: 2, mpptA: 20, battA: 50, battIn: 1, vMax: 600, gen: true, over: 1.5 },
+    'T3-DG': { name: 'ASW H-T3-DG', mppt: 3, mpptA: 16, battA: 50, battIn: 1, vMax: 600, gen: true, over: 1.5 },
+    'TH': { name: 'ASW TH', mppt: 4, mpptA: 20, battA: 50, battIn: 1, vMax: 800, gen: true, over: 2 }
+  };
+  var RAW = [
+    ['ASW05kH-T2', 'OE5000-60-04-A2-08P', 'T2', 5], ['ASW06kH-T2', 'OE6000-60-04-A2-08P', 'T2', 6],
+    ['ASW08kH-T2', 'OE8000-60-04-A2-08P', 'T2', 8], ['ASW010kH-T2', 'OE010k-60-04-A2-08P', 'T2', 10],
+    ['ASW012kH-T2', 'OE012k-60-04-A2-08P', 'T2', 12],
+    ['ASW08kH-T3', 'OE8000-60-04-A3-08P', 'T3', 8], ['ASW010kH-T3', 'OE010k-60-04-A3-08P', 'T3', 10],
+    ['ASW012kH-T3', 'OE012k-60-04-A3-08P', 'T3', 12],
+    ['ASW05kH-T2-DG', 'EP5000-60-03-A2-08P', 'T2-DG', 5], ['ASW06kH-T2-DG', 'EP6000-60-03-A2-08P', 'T2-DG', 6],
+    ['ASW08kH-T2-DG', 'EP8000-60-03-A2-08P', 'T2-DG', 8], ['ASW10kH-T2-DG', 'EP010k-60-03-A2-08P', 'T2-DG', 10],
+    ['ASW12kH-T2-DG', 'EP012k-60-03-A2-08P', 'T2-DG', 12],
+    ['ASW08kH-T3-DG', 'EP8000-60-03-A3-08P', 'T3-DG', 8], ['ASW10kH-T3-DG', 'EP010k-60-03-A3-08P', 'T3-DG', 10],
+    ['ASW12kH-T3-DG', 'EP012k-60-03-A3-08P', 'T3-DG', 12], ['ASW15kH-T3-DG', 'EP015k-60-03-A3-08P', 'T3-DG', 15],
+    ['ASW15kH-TH', 'UR015k-60-06-A7-05P', 'TH', 15], ['ASW20kH-TH', 'UR020k-60-06-A7-05P', 'TH', 20],
+    ['ASW25kH-TH', 'UR025k-60-06-A7-05P', 'TH', 25], ['ASW29.9K-TH', 'UR029k-60-06-A7-05P', 'TH', 29.9],
+    ['ASW30kH-TH', 'UR030k-60-06-A7-05P', 'TH', 30]
+  ];
+  var INV = RAW.map(function (r) {
+    var s = SERIES[r[2]], o = { model: r[0], code: r[1], series: r[2], seriesName: s.name, kw: r[3] };
+    for (var k in s) if (k !== 'name') o[k] = s[k];
+    o.pvMax = Math.round(r[3] * s.over * 10) / 10;
+    if (r[2] === 'TH' && r[3] >= 25) { o.mpptA = 40; o.battA = 100; o.battIn = 2; }
+    if (r[0] === 'ASW29.9K-TH') o.pvMax = 59.8;
+    return o;
+  });
+  var POWERS = INV.map(function (i) { return i.kw; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
+
+  function r2(x) { return Math.round(x * 100) / 100; }
+
+  // Etap I: D_max spełniający A <= D <= C
+  function stage1(A, C) {
+    var ok = POWERS.filter(function (p) { return p >= A && p <= C; });
+    var res = { allowed: ok, D: ok.length ? ok[ok.length - 1] : null, reason: null, below: null, above: null };
+    if (!ok.length) {
+      var below = POWERS.filter(function (p) { return p < A; }), above = POWERS.filter(function (p) { return p > C; });
+      res.below = below.length ? below[below.length - 1] : null;
+      res.above = above.length ? above[0] : null;
+      if (A > C) res.reason = 'AgtC';
+      else if (C < POWERS[0]) res.reason = 'Csmall';
+      else if (A > POWERS[POWERS.length - 1]) res.reason = 'Abig';
+      else res.reason = 'gap';
+    }
+    return res;
+  }
+
+  // Konfiguracje AP-H: k wież × m modułów (m = 3…10, ta sama liczba modułów w każdej wieży)
+  function configFor(total) {
+    for (var k = 1; k <= 8; k++) if (total % k === 0) { var m = total / k; if (m >= MIN_MOD && m <= MAX_MOD) return { towers: k, perTower: m, modules: total }; }
+    return null;
+  }
+  var TOTALS = (function () { var t = []; for (var n = MIN_MOD; n <= 80; n++) if (configFor(n)) t.push(n); return t; })();
+  function minModules(C) { return Math.max(MIN_MOD, Math.ceil(RATIO * C / MOD_KWH - 1e-9)); }
+  function stage2(C) {
+    var need = minModules(C), total = null;
+    for (var i = 0; i < TOTALS.length; i++) if (TOTALS[i] >= need) { total = TOTALS[i]; break; }
+    return { Emin: Math.ceil(RATIO * C * 100 - 1e-6) / 100, need: need, cfg: total ? configFor(total) : null };
+  }
+  function nextTotal(n, dir) {
+    var i = TOTALS.indexOf(n);
+    if (i < 0) return n;
+    var j = i + dir;
+    return j >= 0 && j < TOTALS.length ? TOTALS[j] : n;
+  }
+
+  // Parametry zestawu (falownik + konfiguracja magazynu)
+  function system(inv, cfg) {
+    var kwh = r2(cfg.modules * MOD_KWH), vNom = r2(cfg.perTower * MOD_V);
+    var iEff = Math.min(cfg.towers * TOWER_A, inv.battA);
+    var pBatt = Math.min(inv.kw, cfg.modules * MOD_KW, iEff * vNom / 1000);
+    var maxTowers = inv.battIn * 4;
+    return {
+      kwh: kwh, usable: r2(kwh * USABLE), vNom: vNom, vMaxOk: cfg.perTower * 59.2 <= inv.vMax,
+      pBatt: Math.round(pBatt * 10) / 10, combiner: cfg.towers > inv.battIn ? Math.ceil((cfg.towers - (inv.battIn - 1)) / 4) : 0,
+      towersOk: cfg.towers <= maxTowers
+    };
+  }
+
+  // Wybór wariantu w danej mocy: najwyższa moc ładowania/rozładowania, potem prąd MPPT, liczba MPPT, port GEN
+  function variants(D, cfg) {
+    return INV.filter(function (i) { return i.kw === D; }).map(function (i) {
+      return { inv: i, sys: system(i, cfg) };
+    }).sort(function (a, b) {
+      return (b.sys.pBatt - a.sys.pBatt) || (b.inv.mpptA - a.inv.mpptA) || (b.inv.mppt - a.inv.mppt) || ((b.inv.gen ? 1 : 0) - (a.inv.gen ? 1 : 0));
+    });
+  }
+
+  // Pełny dobór
+  function select(A, B, C) {
+    var s1 = stage1(A, C), s2 = stage2(C);
+    var out = { A: A, B: B, C: C, s1: s1, s2: s2, D: s1.D, ok: !!(s1.D && s2.cfg) };
+    if (!out.ok) return out;
+    out.variants = variants(s1.D, s2.cfg);
+    out.inv = out.variants[0].inv;
+    // Weryfikacja mocy przyłączeniowej (B): wariant alternatywny w granicy B
+    var lim = Math.min(B, C), alt = POWERS.filter(function (p) { return p >= A && p <= lim; });
+    out.altB = s1.D > B && alt.length ? alt[alt.length - 1] : null;
+    return out;
+  }
+
+  function checks(A, B, C, inv, cfg) {
+    var sys = system(inv, cfg), E = sys.kwh;
+    return [
+      { id: 'AD', hard: true, ok: A <= inv.kw, label: 'A ≤ D', text: 'Nowy falownik nie mniejszy niż obecny' },
+      { id: 'DC', hard: true, ok: inv.kw <= C, label: 'D ≤ C', text: 'Moc falownika nie większa niż moc modułów' },
+      { id: 'E', hard: true, ok: E >= RATIO * C - 1e-9, label: 'E ≥ 2,2 × C', text: 'Pojemność magazynu co najmniej 2,2 kWh na 1 kWp' },
+      { id: 'DB', hard: false, ok: inv.kw <= B, label: 'D ≤ B', text: 'Moc falownika w granicy mocy przyłączeniowej' },
+      { id: 'CB', hard: false, ok: C <= B, label: 'C ≤ B', text: 'Moc modułów w granicy mocy przyłączeniowej' },
+      { id: 'PV', hard: false, ok: C <= inv.pvMax, label: 'C ≤ PV max', text: 'Moduły w zakresie przewymiarowania falownika' },
+      { id: 'PME', hard: false, ok: E >= 10 && E >= 2 * C, label: 'PME2', text: 'Pojemność zgodna z kryteriami programu PME2' }
+    ];
+  }
+
+  // Podpowiedź: czy kolejna konfiguracja (o 1 krok większa) daje wyraźną korzyść
+  function upgradeHint(inv, cfg) {
+    var cur = system(inv, cfg), nt = nextTotal(cfg.modules, 1);
+    if (nt === cfg.modules) return null;
+    var ncfg = configFor(nt), nxt = system(inv, ncfg);
+    if (!nxt.towersOk) return null;
+    if (nxt.pBatt > cur.pBatt + 0.05 || (cur.combiner && !nxt.combiner)) return { cfg: ncfg, sys: nxt, cur: cur };
+    return null;
+  }
+
+  return {
+    upgradeHint: upgradeHint,
+    INV: INV, POWERS: POWERS, TOTALS: TOTALS, RATIO: RATIO, MOD_KWH: MOD_KWH, MOD_V: MOD_V, MOD_KW: MOD_KW, USABLE: USABLE,
+    stage1: stage1, stage2: stage2, configFor: configFor, minModules: minModules, nextTotal: nextTotal,
+    system: system, variants: variants, select: select, checks: checks
+  };
+})();
+if (typeof module !== 'undefined') module.exports = SP;
+
+</script>
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => Array.prototype.slice.call(document.querySelectorAll(s));
+const fmt = (x, d) => Number(x).toLocaleString('pl-PL', { maximumFractionDigits: d == null ? 2 : d });
+const pl = (n, a, b, c) => n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c);
+const MOD = n => n + ' ' + pl(n, 'moduł', 'moduły', 'modułów');
+const STEPS = ['krok-1', 'krok-2', 'krok-3', 'wynik'];
+const KEY = 'solplanet-retrofit-v1';
+let shown = '';
+const LIM = { A: [0.5, 60], B: [1, 150], C: [1, 120] };
+const NAMES = { A: 'moc obecnego falownika', B: 'moc przyłączeniową', C: 'łączną moc modułów' };
+const CHIPS = { A: [3, 4, 5, 6, 8, 10, 12, 15, 17, 20], B: [11, 14, 17, 22, 27, 30], C: [5, 6, 8, 10, 12, 15, 20] };
+const st = { A: null, B: null, C: null, Bskip: false, r: null, D: null, model: null, total: null };
+
+function parse(v) { const n = parseFloat(String(v).replace(',', '.').replace(/[^0-9.]/g, '')); return isFinite(n) ? n : null; }
+function load() { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); ['A', 'B', 'C'].forEach(k => { if (typeof o[k] === 'number') st[k] = o[k]; }); st.Bskip = !!o.Bskip; } catch (e) {} }
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ A: st.A, B: st.B, C: st.C, Bskip: st.Bskip })); } catch (e) {} }
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2200); }
+
+/* ---------- kroki ---------- */
+function setInput(f, v) { const el = $('#' + f); el.value = v == null ? '' : fmt(v, 2).replace(/\s/g, ''); markChips(f); }
+function markChips(f) { const v = parse($('#' + f).value); $$('.chips[data-f="' + f + '"] .chip').forEach(c => c.setAttribute('aria-pressed', String(parse(c.dataset.v) === v))); }
+function validate(f) {
+  const v = parse($('#' + f).value), e = $('#e' + f), box = $('#f' + f);
+  let msg = '';
+  if (v == null) msg = 'Podaj ' + NAMES[f] + '.';
+  else if (v < LIM[f][0] || v > LIM[f][1]) msg = 'Wartość spoza zakresu ' + fmt(LIM[f][0]) + '–' + fmt(LIM[f][1]) + (f === 'C' ? ' kWp.' : ' kW.');
+  e.textContent = msg; box.classList.toggle('bad', !!msg);
+  return msg ? null : v;
+}
+function haveList() {
+  const items = [];
+  if (st.A != null) items.push('A · falownik ' + fmt(st.A) + ' kW');
+  if (st.B != null) items.push('B · przyłącze ' + fmt(st.B) + ' kW'); else if (st.Bskip) items.push('B · nie podano');
+  $$('[data-have]').forEach(u => { u.innerHTML = items.map(t => '<li>' + t + '</li>').join(''); });
+}
+function firstMissing() { if (st.A == null) return 'krok-1'; if (st.B == null && !st.Bskip) return 'krok-2'; if (st.C == null) return 'krok-3'; return 'wynik'; }
+function show(name) {
+  if (STEPS.indexOf(name) < 0) name = 'krok-1';
+  if (name === 'wynik' && firstMissing() !== 'wynik') name = firstMissing();
+  shown = name;
+  STEPS.forEach(s => { $('#' + s).hidden = s !== name; });
+  const idx = STEPS.indexOf(name);
+  $$('#prog li').forEach((li, i) => { li.classList.toggle('on', i === idx); li.classList.toggle('done', i < idx); li.querySelector('button').setAttribute('aria-current', i === idx ? 'step' : 'false'); });
+  haveList();
+  if (name === 'wynik') renderResult();
+  window.scrollTo(0, 0);
+  if (show.ready) try { document.querySelector('.top').scrollIntoView({ block: 'start' }); } catch (e) {}
+  const h = name === 'wynik' ? $(st.r && st.r.ok ? '#hr' : '#hrn') : $('#' + name + ' h1'); if (h && show.ready) h.focus({ preventScroll: true });
+}
+function go(name) { show(name); try { if (location.hash !== '#' + shown) location.hash = shown; } catch (e) {} }
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1) || 'krok-1'; if (h !== shown) show(h); });
+
+function next(f) {
+  const v = validate(f); if (v == null) { $('#' + f).focus(); return; }
+  st[f] = v; if (f === 'B') st.Bskip = false;
+  st.r = null; save();
+  go(STEPS[STEPS.indexOf('krok-' + ({ A: 1, B: 2, C: 3 })[f]) + 1]);
+}
+
+['A', 'B', 'C'].forEach(f => {
+  $('.chips[data-f="' + f + '"]').innerHTML = CHIPS[f].map(v => '<li><button type="button" class="chip" data-v="' + v + '" aria-pressed="false">' + fmt(v) + (f === 'C' ? ' kWp' : ' kW') + '</button></li>').join('');
+  $('#' + f).addEventListener('input', () => { markChips(f); $('#e' + f).textContent = ''; $('#f' + f).classList.remove('bad'); });
+  $('#' + f).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); next(f); } });
+});
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.classList.contains('chip') && t.closest('.chips[data-f]')) { const f = t.closest('.chips').dataset.f; setInput(f, parse(t.dataset.v)); validate(f); return; }
+  if (t.dataset.d && t.dataset.f) { const f = t.dataset.f, cur = parse($('#' + f).value) || 0, d = parseFloat(t.dataset.d); let v = Math.round((cur + d) / Math.abs(d)) * Math.abs(d); v = Math.max(LIM[f][0], Math.min(LIM[f][1], Math.round(v * 100) / 100)); setInput(f, v); validate(f); return; }
+  if (t.dataset.next) { next(t.dataset.next); return; }
+  if (t.hasAttribute('data-back')) { const s = t.closest('section').id; go(STEPS[Math.max(0, STEPS.indexOf(s) - 1)]); return; }
+  if (t.dataset.go) { go(t.dataset.go); return; }
+});
+$('#skipB').addEventListener('click', () => { st.B = null; st.Bskip = true; st.r = null; setInput('B', null); save(); go('krok-3'); });
+
+/* kalkulator modułów */
+$('#cWchips').innerHTML = [330, 375, 410, 435, 450, 500].map(v => '<li><button type="button" class="chip" data-w="' + v + '" aria-pressed="false">' + v + ' Wp</button></li>').join('');
+function calcC() {
+  const n = parse($('#cN').value), w = parse($('#cW').value);
+  $$('#cWchips .chip').forEach(c => c.setAttribute('aria-pressed', String(+c.dataset.w === w)));
+  if (!n || !w) { $('#cOut').textContent = 'Wpisz liczbę i moc modułów.'; return; }
+  const c = Math.round(n * w / 10) / 100;
+  $('#cOut').textContent = fmt(n, 0) + ' × ' + fmt(w, 0) + ' Wp = ' + fmt(c) + ' kWp – wpisano w pole powyżej.';
+  setInput('C', c); validate('C');
+}
+$('#cN').addEventListener('input', calcC); $('#cW').addEventListener('input', calcC);
+$('#cWchips').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b) { $('#cW').value = b.dataset.w; calcC(); } });
+
+/* ---------- wynik ---------- */
+function compute() {
+  const r = SP.select(st.A, st.B == null ? Infinity : st.B, st.C);
+  st.r = r;
+  if (r.ok) { st.D = r.D; st.model = r.inv.model; st.total = r.s2.cfg.modules; }
+}
+function cur() {
+  const inv = SP.INV.find(i => i.model === st.model), cfg = SP.configFor(st.total);
+  return { inv: inv, cfg: cfg, sys: SP.system(inv, cfg) };
+}
+function renderResult() {
+  if (!st.r) compute();
+  const r = st.r;
+  $('#resOk').hidden = !r.ok; $('#resNone').hidden = r.ok;
+  if (!r.ok) return renderNone(r);
+  const c = cur(), inv = c.inv, cfg = c.cfg, sys = c.sys;
+  const isRec = st.D === r.D && st.model === r.inv.model && st.total === r.s2.cfg.modules;
+  $('#hr').textContent = isRec ? 'Rekomendowany zestaw Solplanet' : 'Zestaw dopasowany przez instalatora';
+  $('#restore').hidden = isRec;
+  $('#rsub').textContent = 'Instalacja ' + fmt(st.C) + ' kWp, obecny falownik ' + fmt(st.A) + ' kW' + (st.B != null ? ', przyłącze ' + fmt(st.B) + ' kW' : '') + '.';
+  // karty produktów
+  $('#pInv').textContent = inv.model;
+  $('#pInvS').textContent = 'Seria ' + inv.seriesName;
+  $('#pInvK').textContent = fmt(inv.kw, 1) + ' kW';
+  $('#pInvSpec').innerHTML = [
+    ['Wejścia MPPT', inv.mppt + ' × ' + inv.mpptA + ' A'],
+    ['Maks. moc PV', fmt(inv.pvMax, 1) + ' kWp'],
+    ['Maks. prąd baterii', inv.battA + ' A' + (inv.battIn > 1 ? ' (2 wejścia)' : '')],
+    ['Zasilanie awaryjne', 'EPS, < 10 ms'],
+    ['Agregat (port GEN)', inv.gen ? 'tak' : 'nie'],
+    ['Indeks', inv.code]
+  ].map(kv => '<dt>' + kv[0] + '</dt><dd' + (kv[0] === 'Indeks' ? ' class="cd"' : '') + '>' + kv[1] + '</dd>').join('');
+  $('#pBat').textContent = 'APH5.0-S' + cfg.perTower + (cfg.towers > 1 ? ' × ' + cfg.towers : '');
+  $('#pBatS').textContent = cfg.towers > 1 ? cfg.towers + ' ' + pl(cfg.towers, 'wieża', 'wieże', 'wież') + ' po ' + MOD(cfg.perTower) : MOD(cfg.perTower) + ' APH5.0 w jednej wieży';
+  $('#pBatK').textContent = fmt(sys.kwh) + ' kWh';
+  $('#pBatSpec').innerHTML = [
+    ['Pojemność użyteczna', fmt(sys.usable, 1) + ' kWh'],
+    ['Moduły', cfg.modules + ' × 5,12 kWh'],
+    ['Napięcie nominalne', fmt(sys.vNom, 1) + ' V'],
+    ['Moc ładowania i rozładowania', 'do ' + fmt(sys.pBatt, 1) + ' kW'],
+    ['Obudowa', 'IP65']
+  ].map(kv => '<dt>' + kv[0] + '</dt><dd>' + kv[1] + '</dd>').join('');
+  // dopasowanie
+  $('#pw').innerHTML = r.s1.allowed.map(p => '<li><button type="button" class="chip" data-p="' + p + '" aria-pressed="' + (p === st.D) + '">' + fmt(p, 1) + ' kW' + (p === r.D ? ' <span class="star" aria-label="rekomendacja">★</span>' : '') + '</button></li>').join('');
+  const vs = SP.variants(st.D, cfg);
+  $('#vr').innerHTML = vs.map(v => '<button type="button" class="vb" data-m="' + v.inv.model + '" aria-pressed="' + (v.inv.model === st.model) + '"><span>' + v.inv.model + '</span><small>' + v.inv.mppt + ' MPPT po ' + v.inv.mpptA + ' A · bateria ' + v.inv.battA + ' A' + (v.inv.gen ? ' · agregat' : '') + '</small><span class="vp">magazyn do ' + fmt(v.sys.pBatt, 1) + ' kW</span></button>').join('');
+  const min = r.s2.cfg.modules, nx = SP.nextTotal(st.total, 1), nxCfg = SP.configFor(nx);
+  $('#bv').innerHTML = '<b>' + fmt(sys.kwh) + ' kWh</b><span>' + MOD(cfg.modules) + ' · min. ' + fmt(r.s2.Emin) + ' kWh</span>';
+  $('#bm').disabled = st.total <= min;
+  $('#bp').disabled = nx === st.total || !SP.system(inv, nxCfg).towersOk;
+  const h = SP.upgradeHint(inv, cfg), tip = $('#tip');
+  tip.hidden = !h;
+  if (h) tip.innerHTML = '<p>+' + MOD(h.cfg.modules - cfg.modules) + ' (' + fmt(h.sys.kwh) + ' kWh, ' + (h.cfg.towers > 1 ? h.cfg.towers + ' × S' + h.cfg.perTower : 'S' + h.cfg.perTower) + '): moc ładowania do ' + fmt(h.sys.pBatt, 1) + ' kW' + (h.cur.combiner && !h.sys.combiner ? ', bez skrzynki łączeniowej' : '') + '.</p><button type="button" class="btn sec" id="tipGo">Zastosuj</button>';
+  // weryfikacja
+  const ch = SP.checks(st.A, st.B == null ? Infinity : st.B, st.C, inv, cfg);
+  const val = {
+    AD: fmt(st.A) + ' ≤ ' + fmt(inv.kw, 1) + ' kW', DC: fmt(inv.kw, 1) + ' ≤ ' + fmt(st.C) + ' kWp', E: fmt(sys.kwh) + ' ≥ ' + fmt(r.s2.Emin) + ' kWh',
+    DB: st.B == null ? 'nie podano' : fmt(inv.kw, 1) + ' ≤ ' + fmt(st.B) + ' kW', CB: st.B == null ? 'nie podano' : fmt(st.C) + ' ≤ ' + fmt(st.B) + ' kW', PV: fmt(st.C) + ' ≤ ' + fmt(inv.pvMax, 1) + ' kWp', PME: '≥ 10 i ≥ ' + fmt(2 * st.C) + ' kWh'
+  };
+  ch.forEach(x => { if (!x.ok && val[x.id] && val[x.id].indexOf(' ≤ ') > 0) val[x.id] = val[x.id].replace(' ≤ ', ' > '); });
+  const fail = {
+    DB: 'Moc falownika przekracza moc przyłączeniową – potrzebny wniosek do OSD o zmianę warunków przyłączenia.',
+    CB: 'Moc modułów przekracza moc przyłączeniową – sprawdź warunki zgłoszenia mikroinstalacji w OSD.',
+    PV: 'Moc modułów przekracza dopuszczalne przewymiarowanie tego falownika.', PME: 'Pojemność poniżej kryteriów programu PME2.'
+  };
+  const li = x => {
+    const na = (x.id === 'DB' || x.id === 'CB') && st.B == null, cls = na ? 'na' : (x.ok ? 'ok' : 'no');
+    let act = '';
+    if (x.id === 'DB' && !x.ok && !na) act = '<div class="act"><small style="color:var(--muted)">' + fail.DB + '</small>' + (r.altB && r.altB !== st.D ? ' <button type="button" class="btn link" data-p="' + r.altB + '">Pokaż ' + fmt(r.altB, 1) + ' kW w granicy przyłącza</button>' : '') + '</div>';
+    else if (!x.ok && !na && fail[x.id]) act = '<div class="act"><small style="color:var(--muted)">' + fail[x.id] + '</small></div>';
+    return '<li class="' + cls + '"><span class="ic" aria-hidden="true">' + (na ? '–' : (x.ok ? '✓' : '!')) + '</span><span class="tx">' + x.label + '<small>' + x.text + '</small></span><span class="rl">' + val[x.id] + '</span>' + act + '</li>';
+  };
+  $('#chkH').innerHTML = ch.filter(x => x.hard).map(li).join('');
+  $('#chkS').innerHTML = ch.filter(x => !x.hard).map(li).join('');
+  // uzasadnienie
+  const rv = r.variants[0].inv, w = [];
+  w.push('<p><b style="font-weight:500">Etap I.</b> Największy falownik ze zbioru D spełniający A ≤ D ≤ C (' + fmt(st.A) + ' kW ≤ D ≤ ' + fmt(st.C) + ' kWp) ma moc ' + fmt(r.D, 1) + ' kW.' + (r.s1.allowed.length > 1 ? ' Mniejsze dopuszczalne moce: ' + r.s1.allowed.slice(0, -1).map(p => fmt(p, 1)).join(', ') + ' kW.' : '') + '</p>');
+  w.push('<p>W tej mocy rekomendowany jest wariant ' + rv.seriesName + ': ' + (rv.battA >= 50 ? 'prąd baterii ' + rv.battA + ' A daje pełną moc ładowania magazynu' : 'najwyższa moc ładowania magazynu') + (rv.mpptA >= 20 ? ', wejścia MPPT ' + rv.mpptA + ' A przyjmą moduły dużej mocy' : '') + (rv.gen ? ', a port GEN pozwala dołączyć agregat' : '') + '.</p>');
+  w.push('<p><b style="font-weight:500">Etap II.</b> Magazyn musi mieć co najmniej 2,2 × ' + fmt(st.C) + ' = ' + fmt(r.s2.Emin) + ' kWh. Najmniejsza konfiguracja AP-H spełniająca ten warunek to ' + r.s2.cfg.modules + ' × 5,12 kWh = ' + fmt(r.s2.cfg.modules * SP.MOD_KWH) + ' kWh.</p>');
+  $('#why').innerHTML = w.join('');
+  // komponenty
+  const bom = [[inv.model + ' – falownik hybrydowy', inv.code, 1], ['APH5.0 – moduł baterii 5,12 kWh', 'HBP00510051-00-06-60-AP', cfg.modules], ['APH5.0-C – sterownik wieży (BCU)', 'HBC00000000-00-02-60-AP', cfg.towers]];
+  if (sys.combiner) bom.push(['Sol-CB50-HB – skrzynka łączeniowa wież', 'CB10050-40-00-60-P', sys.combiner]);
+  $('#bom').innerHTML = bom.map(b => '<tr><td>' + b[0] + '<br><code>' + b[1] + '</code></td><td>' + b[2] + ' szt.</td></tr>').join('');
+  drawSys(inv, cfg, sys);
+  $('#copybox').hidden = true;
+}
+function renderNone(r) {
+  const s1 = r.s1, L = [];
+  const why = {
+    AgtC: 'Moc obecnego falownika (A = ' + fmt(st.A) + ' kW) jest większa niż łączna moc modułów (C = ' + fmt(st.C) + ' kWp), więc warunków A ≤ D i D ≤ C nie da się spełnić jednocześnie. Sprawdź wprowadzone dane.',
+    Csmall: 'Łączna moc modułów (C = ' + fmt(st.C) + ' kWp) jest mniejsza niż najmniejszy falownik hybrydowy w zbiorze D (5 kW), więc warunek D ≤ C nie jest spełniony.',
+    Abig: 'Obecny falownik ma moc ' + fmt(st.A) + ' kW, a zbiór D obejmuje falowniki hybrydowe do 30 kW, więc warunek A ≤ D nie jest spełniony.',
+    gap: 'W ofercie nie ma falownika hybrydowego o mocy od ' + fmt(st.A) + ' kW (A) do ' + fmt(st.C) + ' kWp (C).'
+  };
+  $('#noneWhy').textContent = why[s1.reason];
+  if (s1.below != null) L.push('Najbliższy mniejszy model: ' + fmt(s1.below, 1) + ' kW – nie spełnia A ≤ D.');
+  if (s1.above != null) L.push('Najbliższy większy model: ' + fmt(s1.above, 1) + ' kW – nie spełnia D ≤ C.');
+  if (r.s2.cfg) L.push('Wymagana pojemność magazynu dla tej instalacji: co najmniej ' + fmt(r.s2.Emin) + ' kWh (2,2 × C).');
+  $('#noneList').innerHTML = L.map(t => '<li>' + t + '</li>').join('');
+}
+function drawSys(inv, cfg, sys) {
+  const k = cfg.towers, m = cfg.perTower, n = Math.min(k, 4), tw = n > 2 ? 36 : 40, gp = 8, x0 = 112, base = 222, mh = 10, mg = 1.6;
+  let T = '';
+  for (let t = 0; t < n; t++) {
+    const x = x0 + t * (tw + gp);
+    for (let i = 0; i < m; i++) { const y = base - (i + 1) * (mh + mg); T += '<rect x="' + x + '" y="' + y + '" width="' + tw + '" height="' + mh + '" rx="2" class="mod"/><rect x="' + (x + 5) + '" y="' + (y + 4) + '" width="' + (tw - 10) + '" height="2" rx="1" class="modl"/>'; }
+    T += '<rect x="' + x + '" y="' + (base - m * (mh + mg) - 13) + '" width="' + tw + '" height="12" rx="3" class="bcu"/>';
+  }
+  const top = base - m * (mh + mg) - 13, rx = x0 + n * (tw + gp) - gp;
+  let P = '';
+  for (let rw = 0; rw < 2; rw++) for (let c = 0; c < 4; c++) { const px = 18 + c * 22, py = 3 + rw * 13; P += '<rect x="' + px + '" y="' + py + '" width="21" height="12" rx="1" class="pan"/><path class="panl" d="M' + (px + 10.5) + ' ' + py + 'v12M' + px + ' ' + (py + 6) + 'h21"/>'; }
+  $('#fig').innerHTML = '<svg viewBox="0 0 420 244" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF254F"/><stop offset="1" stop-color="#1628D4"/></linearGradient><radialGradient id="sun"><stop offset="0" stop-color="#ff9fb1"/><stop offset="1" stop-color="#FF254F"/></radialGradient></defs>' +
+    '<circle cx="358" cy="40" r="27" fill="#FF254F" opacity=".12"/><circle cx="358" cy="40" r="16" fill="url(#sun)"/>' +
+    '<path class="roof" d="M4 104 152 24 312 104z"/><rect class="wall" x="16" y="104" width="284" height="124"/>' +
+    '<g transform="translate(152 24) rotate(26.57)">' + P + '</g>' +
+    '<text class="t" x="162" y="16">Moduły PV · ' + fmt(st.C) + ' kWp</text>' +
+    '<path class="cab" stroke="url(#cg)" d="M150 62 100 104v18H58v16"/>' +
+    '<rect class="inv" x="30" y="138" width="56" height="74" rx="7"/><rect x="30" y="138" width="56" height="10" rx="7" fill="#fff" opacity=".18"/>' +
+    '<use href="#sp-iso" x="47" y="154" width="22" height="22" style="color:#fff"/><text class="tw" x="58" y="200" text-anchor="middle">' + fmt(inv.kw, 1) + ' kW</text>' +
+    '<path class="cab" stroke="url(#cg)" d="M86 196h' + (x0 - 86) + '"/>' + T +
+    '<text class="t" x="' + (rx + 8) + '" y="' + (top + 20) + '">AP-H · ' + fmt(sys.kwh) + ' kWh</text>' + (k > 4 ? '<text class="t" x="' + (rx + 8) + '" y="' + (top + 34) + '">' + k + ' ' + pl(k, 'wieża', 'wieże', 'wież') + '</text>' : '') +
+    '<path class="gr" d="M0 228h420"/><path class="cab" stroke="var(--muted)" stroke-dasharray="3 4" d="M58 212v22h330v-6"/>' +
+    '<path class="gr" d="M388 228V88M374 98h28M378 108h20"/><text class="t" x="388" y="78" text-anchor="middle">Sieć' + (st.B != null ? ' · ' + fmt(st.B) + ' kW' : '') + '</text></svg>';
+}
+function summary() {
+  const c = cur(), r = st.r;
+  return ['Dobór zestawu Solplanet – modernizacja instalacji PV',
+    'Dane: obecny falownik ' + fmt(st.A) + ' kW · moc przyłączeniowa ' + (st.B == null ? 'nie podano' : fmt(st.B) + ' kW') + ' · moduły ' + fmt(st.C) + ' kWp',
+    'Falownik hybrydowy: ' + c.inv.model + ' (' + fmt(c.inv.kw, 1) + ' kW, seria ' + c.inv.seriesName + ')',
+    'Magazyn energii: AP-H APH5.0-S' + c.cfg.perTower + (c.cfg.towers > 1 ? ' × ' + c.cfg.towers : '') + ' – ' + fmt(c.sys.kwh) + ' kWh (' + c.cfg.modules + ' × APH5.0 + ' + c.cfg.towers + ' × APH5.0-C' + (c.sys.combiner ? ' + ' + c.sys.combiner + ' × Sol-CB50-HB' : '') + ')',
+    'Moc ładowania i rozładowania: do ' + fmt(c.sys.pBatt, 1) + ' kW',
+    'Założenia: A ≤ D ✓ · D ≤ C ✓ · E ≥ 2,2 × C (' + fmt(r.s2.Emin) + ' kWh) ✓'].join('\n');
+}
+$('#app').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.p) { st.D = parseFloat(b.dataset.p); st.model = SP.variants(st.D, SP.configFor(st.total))[0].inv.model; while (!SP.system(SP.INV.find(i => i.model === st.model), SP.configFor(st.total)).towersOk && st.total > st.r.s2.cfg.modules) st.total = SP.nextTotal(st.total, -1); renderResult(); }
+  else if (b.dataset.m) { st.model = b.dataset.m; renderResult(); }
+  else if (b.id === 'bm') { st.total = Math.max(st.r.s2.cfg.modules, SP.nextTotal(st.total, -1)); renderResult(); }
+  else if (b.id === 'bp' || b.id === 'tipGo') { st.total = b.id === 'tipGo' ? SP.upgradeHint(cur().inv, cur().cfg).cfg.modules : SP.nextTotal(st.total, 1); renderResult(); }
+  else if (b.id === 'restore') { st.r = null; renderResult(); }
+  else if (b.id === 'copy') {
+    const txt = summary();
+    const fallback = () => { const box = $('#copybox'); box.value = txt; box.hidden = false; box.focus(); box.select(); toast('Zaznaczono tekst – skopiuj go ręcznie'); };
+    try { navigator.clipboard.writeText(txt).then(() => toast('Skopiowano podsumowanie'), fallback); } catch (err) { fallback(); }
+  }
+  else if (b.id === 'reset' || b.id === 'reset2') { st.A = st.B = st.C = null; st.Bskip = false; st.r = null; save(); ['A', 'B', 'C'].forEach(f => setInput(f, null)); $('#cN').value = ''; $('#cW').value = ''; go('krok-1'); }
+});
+
+load(); ['A', 'B', 'C'].forEach(f => setInput(f, st[f]));
+show(location.hash.slice(1) || 'krok-1'); show.ready = true;
+}
+</script>
+<script>try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}</script>
+</body>
+</html>
