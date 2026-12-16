@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Solplanet dobór">
+<meta name="apple-mobile-web-app-title" content="Solplanet">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -52,6 +52,11 @@ h1:focus{outline:none}
 .top .in{max-width:1120px;margin:0 auto;padding:14px max(4vw,16px) 0;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .top .logo{display:block;width:132px;height:34px;color:#fff}
 .top .tag{margin-left:auto;font-size:14px;opacity:.9}
+.lang{display:inline-flex;gap:2px;padding:2px;border:1px solid rgba(255,255,255,.6);border-radius:999px;flex:none}
+.lang button{all:unset;cursor:pointer;font-size:13px;line-height:1;padding:9px 12px;border-radius:999px;color:#fff;text-align:center;min-width:20px}
+.lang button[aria-pressed=true]{background:#fff;color:#1628D4}
+.lang button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:600px){.top .tag{order:3;flex-basis:100%;margin-left:0}.lang{margin-left:auto}}
 .prog{max-width:1120px;margin:0 auto;padding:14px max(4vw,16px) 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none}
 .prog li{font-size:13px;color:rgba(255,255,255,.75)}
 .prog button{all:unset;cursor:pointer;display:block;width:100%;min-height:32px}
@@ -65,6 +70,7 @@ h1:focus{outline:none}
   <div class="in">
     <svg class="logo" role="img" aria-label="Solplanet"><use href="#sp-logo"/></svg>
     <span class="tag">Dobór zestawu do modernizacji instalacji PV</span>
+    <div class="lang" role="group" aria-label="Język"><button type="button" data-lang="pl" aria-pressed="true" lang="pl">PL</button><button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button></div>
   </div>
   <ol class="prog" id="prog">
     <li data-s="krok-1"><button type="button" data-go="krok-1"><span>1. Falownik</span></button></li>
@@ -493,38 +499,248 @@ if (typeof module !== 'undefined') module.exports = SP;
 <script>
 {
 const $ = s => document.querySelector(s), $$ = s => Array.prototype.slice.call(document.querySelectorAll(s));
-const fmt = (x, d) => Number(x).toLocaleString('pl-PL', { maximumFractionDigits: d == null ? 2 : d });
-const pl = (n, a, b, c) => n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c);
-const MOD = n => n + ' ' + pl(n, 'moduł', 'moduły', 'modułów');
 const STEPS = ['krok-1', 'krok-2', 'krok-3', 'wynik'];
-const KEY = 'solplanet-retrofit-v1';
-let shown = '';
+const KEY = 'solplanet-retrofit-v1', LKEY = 'solplanet-retrofit-lang';
+let shown = '', L = 'pl';
 const LIM = { A: [0.5, 60], B: [1, 150], C: [1, 120] };
-const NAMES = { A: 'moc obecnego falownika', B: 'moc przyłączeniową', C: 'łączną moc modułów' };
 const CHIPS = { A: [3, 4, 5, 6, 8, 10, 12, 15, 17, 20], B: [11, 14, 17, 22, 27, 30], C: [5, 6, 8, 10, 12, 15, 20] };
 const st = { A: null, B: null, C: null, Bskip: false, r: null, D: null, model: null, total: null };
+
+/* ---------- języki / languages ---------- */
+const plf = (n, a, b, c) => n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c);
+const MOD = n => L === 'pl' ? n + ' ' + plf(n, 'moduł', 'moduły', 'modułów') : n + (n === 1 ? ' module' : ' modules');
+const TOW = n => L === 'pl' ? n + ' ' + plf(n, 'wieża', 'wieże', 'wież') : n + (n === 1 ? ' tower' : ' towers');
+const fmt = (x, d) => Number(x).toLocaleString(L === 'pl' ? 'pl-PL' : 'en-GB', { maximumFractionDigits: d == null ? 2 : d });
+const B5 = '<b style="font-weight:500">';
+const I18N = {
+  pl: {
+    title: 'Solplanet – dobór falownika hybrydowego i magazynu AP-H',
+    tag: 'Dobór zestawu do modernizacji instalacji PV', langGroup: 'Język',
+    p1: '1. Falownik', p2: '2. Przyłącze', p3: '3. Moduły PV', p4: '4. Zestaw',
+    k1: 'Krok 1 z 3 · parametr A', h1: 'Jaką moc ma obecny falownik?',
+    l1: 'Falownik sieciowy, który pracuje dziś u prosumenta. Moc znajdziesz na tabliczce znamionowej lub w aplikacji monitoringu.',
+    decA: 'Zmniejsz o 0,5 kW', incA: 'Zwiększ o 0,5 kW', inA: 'Moc obecnego falownika w kW',
+    next: 'Dalej', back: 'Wstecz',
+    k2: 'Krok 2 z 3 · parametr B', h2: 'Jaka jest moc przyłączeniowa?',
+    l2: 'Wartość z umowy z operatorem sieci (OSD) lub z faktury za energię. Służy do sprawdzenia, czy zestaw mieści się w przyłączu.',
+    decB: 'Zmniejsz o 1 kW', incB: 'Zwiększ o 1 kW', inB: 'Moc przyłączeniowa w kW', skipB: 'Nie znam mocy przyłączeniowej – pomiń',
+    k3: 'Krok 3 z 3 · parametr C', h3: 'Jaka jest łączna moc modułów PV?',
+    l3: 'Suma mocy wszystkich modułów na dachu, w kWp. Nie znasz jej? Policz z liczby modułów poniżej.',
+    decC: 'Zmniejsz o 0,5 kWp', incC: 'Zwiększ o 0,5 kWp', inC: 'Łączna moc modułów w kWp',
+    calcSum: 'Policz z liczby modułów', calcN: 'Liczba modułów', calcW: 'Moc modułu [Wp]', phN: 'np. 24', phW: 'np. 435',
+    calcEmpty: 'Wpisz liczbę i moc modułów.', calcRes: (n, w, c) => n + ' × ' + w + ' Wp = ' + c + ' kWp – wpisano w pole powyżej.',
+    select: 'Dobierz zestaw',
+    restore: 'Przywróć rekomendację', figAria: 'Ilustracja zestawu: moduły PV, falownik hybrydowy i magazyn energii AP-H',
+    invT: 'Falownik hybrydowy', invKs: 'moc znamionowa AC · trójfazowy', batT: 'Magazyn energii AP-H', batKs: 'pojemność nominalna · LiFePO4',
+    whyH: 'Dlaczego ten zestaw', adjH: 'Dopasuj zestaw', lblPower: 'Moc falownika (zbiór D spełniający A ≤ D ≤ C)',
+    lblVariant: 'Wariant falownika', lblCap: 'Pojemność magazynu', fewer: 'Mniej modułów', more: 'Więcej modułów',
+    chkH2: 'Weryfikacja założeń', chkH3: 'Założenia bezwzględne', chkSub: 'Weryfikacja dodatkowa',
+    bomH: 'Lista komponentów', thItem: 'Pozycja', thQty: 'Ilość',
+    meterHint: 'Do pracy z autokonsumpcją potrzebny jest licznik energii – dobierz go zgodnie z instrukcją falownika.',
+    copy: 'Kopiuj podsumowanie', edit: 'Zmień dane', newSel: 'Nowy dobór', copyAria: 'Podsumowanie do skopiowania',
+    noneH: 'Brak zestawu spełniającego założenia',
+    n1: 'Zbiór D: trójfazowe falowniki hybrydowe Solplanet 5–30 kW serii T2, T3, T2‑DG, T3‑DG i TH z cennika Q1 2027 (bez cen). Magazyn: AP‑H, moduły APH5.0 po 5,12 kWh, od 3 do 10 modułów na wieżę.',
+    n2: 'Moc ładowania i rozładowania to wartość orientacyjna z kart katalogowych (napięcie nominalne × maks. prąd baterii); rzeczywista zależy od punktu pracy.',
+    n3: 'Falowniki T2, T3 i TH są trójfazowe. Wymiana falownika i dodanie magazynu wymagają aktualizacji zgłoszenia mikroinstalacji w OSD.',
+    n4: 'Ostateczny projekt sprawdź z instrukcją instalacji i aktualną listą kompatybilności Solplanet.',
+    need: f => 'Podaj ' + { A: 'moc obecnego falownika', B: 'moc przyłączeniową', C: 'łączną moc modułów' }[f] + '.',
+    range: (a, b, u) => 'Wartość spoza zakresu ' + a + '–' + b + ' ' + u + '.',
+    haveA: v => 'A · falownik ' + v + ' kW', haveB: v => 'B · przyłącze ' + v + ' kW', haveBno: 'B · nie podano',
+    hrRec: 'Rekomendowany zestaw Solplanet', hrAdj: 'Zestaw dopasowany przez instalatora',
+    rsub: (c, a, b) => 'Instalacja ' + c + ' kWp, obecny falownik ' + a + ' kW' + (b ? ', przyłącze ' + b + ' kW' : '') + '.',
+    series: s => 'Seria ' + s,
+    sMppt: 'Wejścia MPPT', sPv: 'Maks. moc PV', sBattA: 'Maks. prąd baterii', twoIn: ' (2 wejścia)', sEps: 'Zasilanie awaryjne',
+    sGen: 'Agregat (port GEN)', yes: 'tak', no: 'nie', sCode: 'Indeks',
+    batTowers: (k, m) => TOW(k) + ' po ' + MOD(m), batOne: m => MOD(m) + ' APH5.0 w jednej wieży',
+    sUsable: 'Pojemność użyteczna', sMods: 'Moduły', sVnom: 'Napięcie nominalne', sPow: 'Moc ładowania i rozładowania',
+    upTo: v => 'do ' + v + ' kW', sEncl: 'Obudowa', recAria: 'rekomendacja',
+    varDesc: (m, a, b, g) => m + ' MPPT po ' + a + ' A · bateria ' + b + ' A' + (g ? ' · agregat' : ''),
+    varPow: v => 'magazyn do ' + v + ' kW', bvSub: (m, e) => m + ' · min. ' + e + ' kWh',
+    tip: (add, kwh, conf, p, noCb) => '+' + add + ' (' + kwh + ' kWh, ' + conf + '): moc ładowania do ' + p + ' kW' + (noCb ? ', bez skrzynki łączeniowej' : '') + '.',
+    apply: 'Zastosuj',
+    cAD: 'Nowy falownik nie mniejszy niż obecny', cDC: 'Moc falownika nie większa niż moc modułów',
+    cE: 'Pojemność magazynu co najmniej 2,2 kWh na 1 kWp', cDB: 'Moc falownika w granicy mocy przyłączeniowej',
+    cCB: 'Moc modułów w granicy mocy przyłączeniowej', cPV: 'Moduły w zakresie przewymiarowania falownika',
+    cPME: 'Pojemność zgodna z kryteriami programu PME2', lE: 'E ≥ 2,2 × C',
+    notGiven: 'nie podano', pmeVal: v => '≥ 10 i ≥ ' + v + ' kWh',
+    fDB: 'Moc falownika przekracza moc przyłączeniową – potrzebny wniosek do OSD o zmianę warunków przyłączenia.',
+    fCB: 'Moc modułów przekracza moc przyłączeniową – sprawdź warunki zgłoszenia mikroinstalacji w OSD.',
+    fPV: 'Moc modułów przekracza dopuszczalne przewymiarowanie tego falownika.', fPME: 'Pojemność poniżej kryteriów programu PME2.',
+    altB: v => 'Pokaż ' + v + ' kW w granicy przyłącza',
+    why1: (a, c, d, sm) => '<p>' + B5 + 'Etap I.</b> Największy falownik ze zbioru D spełniający A ≤ D ≤ C (' + a + ' kW ≤ D ≤ ' + c + ' kWp) ma moc ' + d + ' kW.' + (sm ? ' Mniejsze dopuszczalne moce: ' + sm + ' kW.' : '') + '</p>',
+    why2: (s, ba, ma, g) => '<p>W tej mocy rekomendowany jest wariant ' + s + ': ' + (ba >= 50 ? 'prąd baterii ' + ba + ' A daje pełną moc ładowania magazynu' : 'najwyższa moc ładowania magazynu') + (ma >= 20 ? ', wejścia MPPT ' + ma + ' A przyjmą moduły dużej mocy' : '') + (g ? ', a port GEN pozwala dołączyć agregat' : '') + '.</p>',
+    why3: (c, e, n, kwh) => '<p>' + B5 + 'Etap II.</b> Magazyn musi mieć co najmniej 2,2 × ' + c + ' = ' + e + ' kWh. Najmniejsza konfiguracja AP-H spełniająca ten warunek to ' + n + ' × 5,12 kWh = ' + kwh + ' kWh.</p>',
+    bInv: ' – falownik hybrydowy', bMod: 'APH5.0 – moduł baterii 5,12 kWh', bBcu: 'APH5.0-C – sterownik wieży (BCU)',
+    bCb: 'Sol-CB50-HB – skrzynka łączeniowa wież', pcs: ' szt.',
+    AgtC: (a, c) => 'Moc obecnego falownika (A = ' + a + ' kW) jest większa niż łączna moc modułów (C = ' + c + ' kWp), więc warunków A ≤ D i D ≤ C nie da się spełnić jednocześnie. Sprawdź wprowadzone dane.',
+    Csmall: c => 'Łączna moc modułów (C = ' + c + ' kWp) jest mniejsza niż najmniejszy falownik hybrydowy w zbiorze D (5 kW), więc warunek D ≤ C nie jest spełniony.',
+    Abig: a => 'Obecny falownik ma moc ' + a + ' kW, a zbiór D obejmuje falowniki hybrydowe do 30 kW, więc warunek A ≤ D nie jest spełniony.',
+    gap: (a, c) => 'W ofercie nie ma falownika hybrydowego o mocy od ' + a + ' kW (A) do ' + c + ' kWp (C).',
+    nBelow: v => 'Najbliższy mniejszy model: ' + v + ' kW – nie spełnia A ≤ D.',
+    nAbove: v => 'Najbliższy większy model: ' + v + ' kW – nie spełnia D ≤ C.',
+    nCap: e => 'Wymagana pojemność magazynu dla tej instalacji: co najmniej ' + e + ' kWh (2,2 × C).',
+    pvLbl: c => 'Moduły PV · ' + c + ' kWp', grid: 'Sieć',
+    sum0: 'Dobór zestawu Solplanet – modernizacja instalacji PV',
+    sum1: (a, b, c) => 'Dane: obecny falownik ' + a + ' kW · moc przyłączeniowa ' + b + ' · moduły ' + c + ' kWp',
+    sum2: (m, kw, s) => 'Falownik hybrydowy: ' + m + ' (' + kw + ' kW, seria ' + s + ')',
+    sum3: (n, kwh, parts) => 'Magazyn energii: AP-H ' + n + ' – ' + kwh + ' kWh (' + parts + ')',
+    sum4: p => 'Moc ładowania i rozładowania: do ' + p + ' kW',
+    sum5: e => 'Założenia: A ≤ D ✓ · D ≤ C ✓ · E ≥ 2,2 × C (' + e + ' kWh) ✓',
+    copied: 'Skopiowano podsumowanie', copyManual: 'Zaznaczono tekst – skopiuj go ręcznie'
+  },
+  en: {
+    title: 'Solplanet – hybrid inverter and AP-H storage selector',
+    tag: 'System selection for PV retrofits', langGroup: 'Language',
+    p1: '1. Inverter', p2: '2. Grid connection', p3: '3. PV modules', p4: '4. System',
+    k1: 'Step 1 of 3 · parameter A', h1: 'What is the power of the existing inverter?',
+    l1: 'The on-grid inverter currently installed at the prosumer’s site. You will find its power on the rating plate or in the monitoring app.',
+    decA: 'Decrease by 0.5 kW', incA: 'Increase by 0.5 kW', inA: 'Existing inverter power in kW',
+    next: 'Next', back: 'Back',
+    k2: 'Step 2 of 3 · parameter B', h2: 'What is the grid connection capacity?',
+    l2: 'Taken from the contract with the distribution system operator (DSO) or from the electricity bill. Used to check that the system fits within the grid connection.',
+    decB: 'Decrease by 1 kW', incB: 'Increase by 1 kW', inB: 'Grid connection capacity in kW', skipB: 'I don’t know the connection capacity – skip',
+    k3: 'Step 3 of 3 · parameter C', h3: 'What is the total power of the PV modules?',
+    l3: 'The combined rated power of all modules on the roof, in kWp. Not sure? Calculate it from the number of modules below.',
+    decC: 'Decrease by 0.5 kWp', incC: 'Increase by 0.5 kWp', inC: 'Total module power in kWp',
+    calcSum: 'Calculate from the number of modules', calcN: 'Number of modules', calcW: 'Module power [Wp]', phN: 'e.g. 24', phW: 'e.g. 435',
+    calcEmpty: 'Enter the number and power of the modules.', calcRes: (n, w, c) => n + ' × ' + w + ' Wp = ' + c + ' kWp – entered in the field above.',
+    select: 'Select system',
+    restore: 'Restore recommendation', figAria: 'System illustration: PV modules, hybrid inverter and AP-H energy storage',
+    invT: 'Hybrid inverter', invKs: 'rated AC power · three-phase', batT: 'AP-H energy storage', batKs: 'nominal capacity · LiFePO4',
+    whyH: 'Why this system', adjH: 'Adjust the system', lblPower: 'Inverter power (set D meeting A ≤ D ≤ C)',
+    lblVariant: 'Inverter variant', lblCap: 'Storage capacity', fewer: 'Fewer modules', more: 'More modules',
+    chkH2: 'Rule check', chkH3: 'Mandatory rules', chkSub: 'Additional checks',
+    bomH: 'Bill of materials', thItem: 'Item', thQty: 'Qty',
+    meterHint: 'Self-consumption operation requires an energy meter – select it according to the inverter manual.',
+    copy: 'Copy summary', edit: 'Edit inputs', newSel: 'New selection', copyAria: 'Summary to copy',
+    noneH: 'No system meets the rules',
+    n1: 'Set D: Solplanet three-phase hybrid inverters 5–30 kW, series T2, T3, T2‑DG, T3‑DG and TH, from the Q1 2027 price list (no prices). Storage: AP‑H, APH5.0 modules of 5.12 kWh, 3 to 10 modules per tower.',
+    n2: 'Charge and discharge power is an indicative value from the datasheets (nominal voltage × max. battery current); the actual value depends on the operating point.',
+    n3: 'T2, T3 and TH inverters are three-phase. Replacing the inverter and adding storage requires updating the micro-installation notification with the DSO.',
+    n4: 'Verify the final design against the installation manual and the current Solplanet compatibility list.',
+    need: f => 'Enter the ' + { A: 'existing inverter power', B: 'grid connection capacity', C: 'total module power' }[f] + '.',
+    range: (a, b, u) => 'Value out of range ' + a + '–' + b + ' ' + u + '.',
+    haveA: v => 'A · inverter ' + v + ' kW', haveB: v => 'B · connection ' + v + ' kW', haveBno: 'B · not provided',
+    hrRec: 'Recommended Solplanet system', hrAdj: 'System adjusted by the installer',
+    rsub: (c, a, b) => 'Installation ' + c + ' kWp, existing inverter ' + a + ' kW' + (b ? ', grid connection ' + b + ' kW' : '') + '.',
+    series: s => 'Series ' + s,
+    sMppt: 'MPPT inputs', sPv: 'Max. PV power', sBattA: 'Max. battery current', twoIn: ' (2 inputs)', sEps: 'Backup power',
+    sGen: 'Generator (GEN port)', yes: 'yes', no: 'no', sCode: 'Item code',
+    batTowers: (k, m) => TOW(k) + ' of ' + MOD(m), batOne: m => m + ' APH5.0 ' + (m === 1 ? 'module' : 'modules') + ' in one tower',
+    sUsable: 'Usable capacity', sMods: 'Modules', sVnom: 'Nominal voltage', sPow: 'Charge/discharge power',
+    upTo: v => 'up to ' + v + ' kW', sEncl: 'Enclosure', recAria: 'recommended',
+    varDesc: (m, a, b, g) => m + ' MPPT × ' + a + ' A · battery ' + b + ' A' + (g ? ' · generator' : ''),
+    varPow: v => 'storage up to ' + v + ' kW', bvSub: (m, e) => m + ' · min. ' + e + ' kWh',
+    tip: (add, kwh, conf, p, noCb) => '+' + add + ' (' + kwh + ' kWh, ' + conf + '): charge power up to ' + p + ' kW' + (noCb ? ', no combiner box needed' : '') + '.',
+    apply: 'Apply',
+    cAD: 'New inverter not smaller than the existing one', cDC: 'Inverter power not greater than module power',
+    cE: 'Storage capacity at least 2.2 kWh per 1 kWp', cDB: 'Inverter power within the grid connection capacity',
+    cCB: 'Module power within the grid connection capacity', cPV: 'Modules within the inverter’s PV oversizing limit',
+    cPME: 'Capacity meets the criteria of the Polish PME2 subsidy programme', lE: 'E ≥ 2.2 × C',
+    notGiven: 'not provided', pmeVal: v => '≥ 10 and ≥ ' + v + ' kWh',
+    fDB: 'Inverter power exceeds the grid connection capacity – an application to the DSO to change the connection conditions is required.',
+    fCB: 'Module power exceeds the grid connection capacity – check the micro-installation notification terms with the DSO.',
+    fPV: 'Module power exceeds the permitted oversizing of this inverter.', fPME: 'Capacity below the PME2 programme criteria.',
+    altB: v => 'Show ' + v + ' kW within the connection limit',
+    why1: (a, c, d, sm) => '<p>' + B5 + 'Stage I.</b> The largest inverter in set D meeting A ≤ D ≤ C (' + a + ' kW ≤ D ≤ ' + c + ' kWp) is ' + d + ' kW.' + (sm ? ' Smaller permitted ratings: ' + sm + ' kW.' : '') + '</p>',
+    why2: (s, ba, ma, g) => '<p>At this rating the recommended variant is ' + s + ': ' + (ba >= 50 ? 'a ' + ba + ' A battery current gives full storage charge power' : 'it offers the highest storage charge power') + (ma >= 20 ? ', ' + ma + ' A MPPT inputs accept high-power modules' : '') + (g ? ', and the GEN port allows a generator to be connected' : '') + '.</p>',
+    why3: (c, e, n, kwh) => '<p>' + B5 + 'Stage II.</b> The storage must have at least 2.2 × ' + c + ' = ' + e + ' kWh. The smallest AP-H configuration meeting this rule is ' + n + ' × 5.12 kWh = ' + kwh + ' kWh.</p>',
+    bInv: ' – hybrid inverter', bMod: 'APH5.0 – battery module 5.12 kWh', bBcu: 'APH5.0-C – tower controller (BCU)',
+    bCb: 'Sol-CB50-HB – tower combiner box', pcs: ' pcs',
+    AgtC: (a, c) => 'The existing inverter power (A = ' + a + ' kW) is greater than the total module power (C = ' + c + ' kWp), so A ≤ D and D ≤ C cannot both be met. Please check the inputs.',
+    Csmall: c => 'The total module power (C = ' + c + ' kWp) is lower than the smallest hybrid inverter in set D (5 kW), so D ≤ C is not met.',
+    Abig: a => 'The existing inverter is ' + a + ' kW, while set D covers hybrid inverters up to 30 kW, so A ≤ D is not met.',
+    gap: (a, c) => 'There is no hybrid inverter in the range from ' + a + ' kW (A) to ' + c + ' kWp (C).',
+    nBelow: v => 'Nearest smaller model: ' + v + ' kW – does not meet A ≤ D.',
+    nAbove: v => 'Nearest larger model: ' + v + ' kW – does not meet D ≤ C.',
+    nCap: e => 'Required storage capacity for this installation: at least ' + e + ' kWh (2.2 × C).',
+    pvLbl: c => 'PV modules · ' + c + ' kWp', grid: 'Grid',
+    sum0: 'Solplanet system selection – PV retrofit',
+    sum1: (a, b, c) => 'Inputs: existing inverter ' + a + ' kW · grid connection ' + b + ' · modules ' + c + ' kWp',
+    sum2: (m, kw, s) => 'Hybrid inverter: ' + m + ' (' + kw + ' kW, series ' + s + ')',
+    sum3: (n, kwh, parts) => 'Energy storage: AP-H ' + n + ' – ' + kwh + ' kWh (' + parts + ')',
+    sum4: p => 'Charge/discharge power: up to ' + p + ' kW',
+    sum5: e => 'Rules: A ≤ D ✓ · D ≤ C ✓ · E ≥ 2.2 × C (' + e + ' kWh) ✓',
+    copied: 'Summary copied', copyManual: 'Text selected – copy it manually'
+  }
+};
+function t(k) { const v = I18N[L][k], a = Array.prototype.slice.call(arguments, 1); return typeof v === 'function' ? v.apply(null, a) : v; }
+const STATIC = [
+  ['.top .tag', 'tag'], ['.lang', 'langGroup', 'aria'],
+  ['#prog [data-go="krok-1"] span', 'p1'], ['#prog [data-go="krok-2"] span', 'p2'], ['#prog [data-go="krok-3"] span', 'p3'], ['#prog [data-go="wynik"] span', 'p4'],
+  ['#s-krok-1 .kick', 'k1', 'tail'], ['#h1', 'h1'], ['#s-krok-1 .lead', 'l1'],
+  ['#fA .pm[data-d="-0.5"]', 'decA', 'aria'], ['#fA .pm[data-d="0.5"]', 'incA', 'aria'], ['#A', 'inA', 'aria'],
+  ['#s-krok-2 .kick', 'k2', 'tail'], ['#h2', 'h2'], ['#s-krok-2 .lead', 'l2'],
+  ['#fB .pm[data-d="-1"]', 'decB', 'aria'], ['#fB .pm[data-d="1"]', 'incB', 'aria'], ['#B', 'inB', 'aria'], ['#skipB', 'skipB'],
+  ['#s-krok-3 .kick', 'k3', 'tail'], ['#h3', 'h3'], ['#s-krok-3 .lead', 'l3'],
+  ['#fC .pm[data-d="-0.5"]', 'decC', 'aria'], ['#fC .pm[data-d="0.5"]', 'incC', 'aria'], ['#C', 'inC', 'aria'],
+  ['#calc summary', 'calcSum'], ['#cN', 'calcN', 'label'], ['#cW', 'calcW', 'label'], ['#cN', 'phN', 'ph'], ['#cW', 'phW', 'ph'],
+  ['[data-next="A"]', 'next'], ['[data-next="B"]', 'next'], ['[data-next="C"]', 'select'], ['[data-back]', 'back'],
+  ['#restore', 'restore'], ['#fig', 'figAria', 'aria'],
+  ['.prods .pc .tp', 'invT', 'text', 0], ['.prods .pc .ks', 'invKs', 'text', 0], ['.prods .pc .tp', 'batT', 'text', 1], ['.prods .pc .ks', 'batKs', 'text', 1],
+  ['#why', 'whyH', 'prev'], ['.adj h2', 'adjH'], ['.adj .lbl', 'lblPower', 'text', 0], ['.adj .lbl', 'lblVariant', 'text', 1], ['.adj .lbl', 'lblCap', 'text', 2],
+  ['#bm', 'fewer', 'aria'], ['#bp', 'more', 'aria'],
+  ['#chkH', 'chkH3', 'prev'], ['#chkH', 'chkH2', 'prev2'], ['#chkS', 'chkSub', 'prev'],
+  ['.bom', 'bomH', 'prev'], ['.bom th', 'thItem', 'text', 0], ['.bom th', 'thQty', 'text', 1], ['.bom', 'meterHint', 'next'],
+  ['#copy', 'copy'], ['#s-wynik [data-go="krok-1"]', 'edit'], ['#reset', 'newSel'], ['#reset2', 'newSel'], ['#copybox', 'copyAria', 'aria'],
+  ['#hrn', 'noneH'], ['.notes li', 'n1', 'text', 0], ['.notes li', 'n2', 'text', 1], ['.notes li', 'n3', 'text', 2], ['.notes li', 'n4', 'text', 3]
+];
+function applyStatic() {
+  document.documentElement.lang = L; document.title = t('title');
+  STATIC.forEach(e => {
+    const list = $$(e[0]), els = e[3] == null ? list : [list[e[3]]], v = t(e[1]), mode = e[2] || 'text';
+    els.forEach(el => {
+      if (!el) return;
+      if (mode === 'aria') el.setAttribute('aria-label', v);
+      else if (mode === 'ph') el.setAttribute('placeholder', v);
+      else if (mode === 'tail') { const n = el.lastChild; if (n && n.nodeType === 3) n.nodeValue = v; }
+      else if (mode === 'label') { const n = el.parentNode.firstChild; if (n && n.nodeType === 3) n.nodeValue = v; }
+      else if (mode === 'prev') el.previousElementSibling.textContent = v;
+      else if (mode === 'prev2') el.previousElementSibling.previousElementSibling.textContent = v;
+      else if (mode === 'next') el.nextElementSibling.textContent = v;
+      else el.textContent = v;
+    });
+  });
+  $$('.lang [data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === L)));
+}
+function detectLang() {
+  const m = /[?&]lang=(pl|en)\b/i.exec(location.search || '');
+  if (m) return m[1].toLowerCase();
+  try { const s = localStorage.getItem(LKEY); if (s === 'pl' || s === 'en') return s; } catch (e) {}
+  const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+  return /^pl\b/i.test(list[0] || '') ? 'pl' : 'en';
+}
+function setLang(l, persist) {
+  L = l === 'en' ? 'en' : 'pl';
+  if (persist) try { localStorage.setItem(LKEY, L); } catch (e) {}
+  if (persist && /[?&]lang=/.test(location.search || '')) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+  applyStatic();
+  ['A', 'B', 'C'].forEach(f => { const v = parse($('#' + f).value); if (v != null) setInput(f, v); $('#e' + f).textContent = ''; $('#f' + f).classList.remove('bad'); });
+  haveList(); calcText();
+  if (shown === 'wynik') renderResult();
+}
 
 function parse(v) { const n = parseFloat(String(v).replace(',', '.').replace(/[^0-9.]/g, '')); return isFinite(n) ? n : null; }
 function load() { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); ['A', 'B', 'C'].forEach(k => { if (typeof o[k] === 'number') st[k] = o[k]; }); st.Bskip = !!o.Bskip; } catch (e) {} }
 function save() { try { localStorage.setItem(KEY, JSON.stringify({ A: st.A, B: st.B, C: st.C, Bskip: st.Bskip })); } catch (e) {} }
-function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2200); }
+function toast(x) { const el = $('#toast'); el.textContent = x; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2200); }
 
-/* ---------- kroki ---------- */
-function setInput(f, v) { const el = $('#' + f); el.value = v == null ? '' : fmt(v, 2).replace(/\s/g, ''); markChips(f); }
+/* ---------- kroki / steps ---------- */
+function setInput(f, v) { const el = $('#' + f); el.value = v == null ? '' : fmt(v, 2).replace(/[\s,](?=\d{3}\b)/g, ''); markChips(f); }
 function markChips(f) { const v = parse($('#' + f).value); $$('.chips[data-f="' + f + '"] .chip').forEach(c => c.setAttribute('aria-pressed', String(parse(c.dataset.v) === v))); }
 function validate(f) {
   const v = parse($('#' + f).value), e = $('#e' + f), box = $('#f' + f);
   let msg = '';
-  if (v == null) msg = 'Podaj ' + NAMES[f] + '.';
-  else if (v < LIM[f][0] || v > LIM[f][1]) msg = 'Wartość spoza zakresu ' + fmt(LIM[f][0]) + '–' + fmt(LIM[f][1]) + (f === 'C' ? ' kWp.' : ' kW.');
+  if (v == null) msg = t('need', f);
+  else if (v < LIM[f][0] || v > LIM[f][1]) msg = t('range', fmt(LIM[f][0]), fmt(LIM[f][1]), f === 'C' ? 'kWp' : 'kW');
   e.textContent = msg; box.classList.toggle('bad', !!msg);
   return msg ? null : v;
 }
 function haveList() {
   const items = [];
-  if (st.A != null) items.push('A · falownik ' + fmt(st.A) + ' kW');
-  if (st.B != null) items.push('B · przyłącze ' + fmt(st.B) + ' kW'); else if (st.Bskip) items.push('B · nie podano');
-  $$('[data-have]').forEach(u => { u.innerHTML = items.map(t => '<li>' + t + '</li>').join(''); });
+  if (st.A != null) items.push(t('haveA', fmt(st.A)));
+  if (st.B != null) items.push(t('haveB', fmt(st.B))); else if (st.Bskip) items.push(t('haveBno'));
+  $$('[data-have]').forEach(u => { u.innerHTML = items.map(x => '<li>' + x + '</li>').join(''); });
 }
 function firstMissing() { if (st.A == null) return 'krok-1'; if (st.B == null && !st.Bskip) return 'krok-2'; if (st.C == null) return 'krok-3'; return 'wynik'; }
 function show(name) {
@@ -550,35 +766,43 @@ function next(f) {
   go(STEPS[STEPS.indexOf('krok-' + ({ A: 1, B: 2, C: 3 })[f]) + 1]);
 }
 
+function buildChips() {
+  ['A', 'B', 'C'].forEach(f => {
+    $('.chips[data-f="' + f + '"]').innerHTML = CHIPS[f].map(v => '<li><button type="button" class="chip" data-v="' + v + '" aria-pressed="false">' + fmt(v) + (f === 'C' ? ' kWp' : ' kW') + '</button></li>').join('');
+    markChips(f);
+  });
+}
 ['A', 'B', 'C'].forEach(f => {
-  $('.chips[data-f="' + f + '"]').innerHTML = CHIPS[f].map(v => '<li><button type="button" class="chip" data-v="' + v + '" aria-pressed="false">' + fmt(v) + (f === 'C' ? ' kWp' : ' kW') + '</button></li>').join('');
   $('#' + f).addEventListener('input', () => { markChips(f); $('#e' + f).textContent = ''; $('#f' + f).classList.remove('bad'); });
   $('#' + f).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); next(f); } });
 });
 document.addEventListener('click', e => {
-  const t = e.target.closest('button'); if (!t) return;
-  if (t.classList.contains('chip') && t.closest('.chips[data-f]')) { const f = t.closest('.chips').dataset.f; setInput(f, parse(t.dataset.v)); validate(f); return; }
-  if (t.dataset.d && t.dataset.f) { const f = t.dataset.f, cur = parse($('#' + f).value) || 0, d = parseFloat(t.dataset.d); let v = Math.round((cur + d) / Math.abs(d)) * Math.abs(d); v = Math.max(LIM[f][0], Math.min(LIM[f][1], Math.round(v * 100) / 100)); setInput(f, v); validate(f); return; }
-  if (t.dataset.next) { next(t.dataset.next); return; }
-  if (t.hasAttribute('data-back')) { const s = t.closest('section').id.slice(2); go(STEPS[Math.max(0, STEPS.indexOf(s) - 1)]); return; }
-  if (t.dataset.go) { go(t.dataset.go); return; }
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.lang) { setLang(b.dataset.lang, true); return; }
+  if (b.classList.contains('chip') && b.closest('.chips[data-f]')) { const f = b.closest('.chips').dataset.f; setInput(f, parse(b.dataset.v)); validate(f); return; }
+  if (b.dataset.d && b.dataset.f) { const f = b.dataset.f, cur = parse($('#' + f).value) || 0, d = parseFloat(b.dataset.d); let v = Math.round((cur + d) / Math.abs(d)) * Math.abs(d); v = Math.max(LIM[f][0], Math.min(LIM[f][1], Math.round(v * 100) / 100)); setInput(f, v); validate(f); return; }
+  if (b.dataset.next) { next(b.dataset.next); return; }
+  if (b.hasAttribute('data-back')) { const s = b.closest('section').id.slice(2); go(STEPS[Math.max(0, STEPS.indexOf(s) - 1)]); return; }
+  if (b.dataset.go) { go(b.dataset.go); return; }
 });
 $('#skipB').addEventListener('click', () => { st.B = null; st.Bskip = true; st.r = null; setInput('B', null); save(); go('krok-3'); });
 
-/* kalkulator modułów */
+/* kalkulator modułów / module calculator */
 $('#cWchips').innerHTML = [330, 375, 410, 435, 450, 500].map(v => '<li><button type="button" class="chip" data-w="' + v + '" aria-pressed="false">' + v + ' Wp</button></li>').join('');
+function calcText() {
+  const n = parse($('#cN').value), w = parse($('#cW').value);
+  $('#cOut').textContent = (!n || !w) ? t('calcEmpty') : t('calcRes', fmt(n, 0), fmt(w, 0), fmt(Math.round(n * w / 10) / 100));
+}
 function calcC() {
   const n = parse($('#cN').value), w = parse($('#cW').value);
   $$('#cWchips .chip').forEach(c => c.setAttribute('aria-pressed', String(+c.dataset.w === w)));
-  if (!n || !w) { $('#cOut').textContent = 'Wpisz liczbę i moc modułów.'; return; }
-  const c = Math.round(n * w / 10) / 100;
-  $('#cOut').textContent = fmt(n, 0) + ' × ' + fmt(w, 0) + ' Wp = ' + fmt(c) + ' kWp – wpisano w pole powyżej.';
-  setInput('C', c); validate('C');
+  calcText();
+  if (n && w) { setInput('C', Math.round(n * w / 10) / 100); validate('C'); }
 }
 $('#cN').addEventListener('input', calcC); $('#cW').addEventListener('input', calcC);
 $('#cWchips').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b) { $('#cW').value = b.dataset.w; calcC(); } });
 
-/* ---------- wynik ---------- */
+/* ---------- wynik / result ---------- */
 function compute() {
   const r = SP.select(st.A, st.B == null ? Infinity : st.B, st.C);
   st.r = r;
@@ -588,6 +812,8 @@ function cur() {
   const inv = SP.INV.find(i => i.model === st.model), cfg = SP.configFor(st.total);
   return { inv: inv, cfg: cfg, sys: SP.system(inv, cfg) };
 }
+const cfgName = cfg => 'APH5.0-S' + cfg.perTower + (cfg.towers > 1 ? ' × ' + cfg.towers : '');
+const dl = rows => rows.map(kv => '<dt>' + kv[0] + '</dt><dd' + (kv[2] ? ' class="cd"' : '') + '>' + kv[1] + '</dd>').join('');
 function renderResult() {
   if (!st.r) compute();
   const r = st.r;
@@ -595,95 +821,80 @@ function renderResult() {
   if (!r.ok) return renderNone(r);
   const c = cur(), inv = c.inv, cfg = c.cfg, sys = c.sys;
   const isRec = st.D === r.D && st.model === r.inv.model && st.total === r.s2.cfg.modules;
-  $('#hr').textContent = isRec ? 'Rekomendowany zestaw Solplanet' : 'Zestaw dopasowany przez instalatora';
+  $('#hr').textContent = isRec ? t('hrRec') : t('hrAdj');
   $('#restore').hidden = isRec;
-  $('#rsub').textContent = 'Instalacja ' + fmt(st.C) + ' kWp, obecny falownik ' + fmt(st.A) + ' kW' + (st.B != null ? ', przyłącze ' + fmt(st.B) + ' kW' : '') + '.';
-  // karty produktów
+  $('#rsub').textContent = t('rsub', fmt(st.C), fmt(st.A), st.B != null ? fmt(st.B) : '');
   $('#pInv').textContent = inv.model;
-  $('#pInvS').textContent = 'Seria ' + inv.seriesName;
+  $('#pInvS').textContent = t('series', inv.seriesName);
   $('#pInvK').textContent = fmt(inv.kw, 1) + ' kW';
-  $('#pInvSpec').innerHTML = [
-    ['Wejścia MPPT', inv.mppt + ' × ' + inv.mpptA + ' A'],
-    ['Maks. moc PV', fmt(inv.pvMax, 1) + ' kWp'],
-    ['Maks. prąd baterii', inv.battA + ' A' + (inv.battIn > 1 ? ' (2 wejścia)' : '')],
-    ['Zasilanie awaryjne', 'EPS, < 10 ms'],
-    ['Agregat (port GEN)', inv.gen ? 'tak' : 'nie'],
-    ['Indeks', inv.code]
-  ].map(kv => '<dt>' + kv[0] + '</dt><dd' + (kv[0] === 'Indeks' ? ' class="cd"' : '') + '>' + kv[1] + '</dd>').join('');
-  $('#pBat').textContent = 'APH5.0-S' + cfg.perTower + (cfg.towers > 1 ? ' × ' + cfg.towers : '');
-  $('#pBatS').textContent = cfg.towers > 1 ? cfg.towers + ' ' + pl(cfg.towers, 'wieża', 'wieże', 'wież') + ' po ' + MOD(cfg.perTower) : MOD(cfg.perTower) + ' APH5.0 w jednej wieży';
+  $('#pInvSpec').innerHTML = dl([
+    [t('sMppt'), inv.mppt + ' × ' + inv.mpptA + ' A'],
+    [t('sPv'), fmt(inv.pvMax, 1) + ' kWp'],
+    [t('sBattA'), inv.battA + ' A' + (inv.battIn > 1 ? t('twoIn') : '')],
+    [t('sEps'), 'EPS, < 10 ms'],
+    [t('sGen'), inv.gen ? t('yes') : t('no')],
+    [t('sCode'), inv.code, true]
+  ]);
+  $('#pBat').textContent = cfgName(cfg);
+  $('#pBatS').textContent = cfg.towers > 1 ? t('batTowers', cfg.towers, cfg.perTower) : t('batOne', cfg.perTower);
   $('#pBatK').textContent = fmt(sys.kwh) + ' kWh';
-  $('#pBatSpec').innerHTML = [
-    ['Pojemność użyteczna', fmt(sys.usable, 1) + ' kWh'],
-    ['Moduły', cfg.modules + ' × 5,12 kWh'],
-    ['Napięcie nominalne', fmt(sys.vNom, 1) + ' V'],
-    ['Moc ładowania i rozładowania', 'do ' + fmt(sys.pBatt, 1) + ' kW'],
-    ['Obudowa', 'IP65']
-  ].map(kv => '<dt>' + kv[0] + '</dt><dd>' + kv[1] + '</dd>').join('');
-  // dopasowanie
-  $('#pw').innerHTML = r.s1.allowed.map(p => '<li><button type="button" class="chip" data-p="' + p + '" aria-pressed="' + (p === st.D) + '">' + fmt(p, 1) + ' kW' + (p === r.D ? ' <span class="star" aria-label="rekomendacja">★</span>' : '') + '</button></li>').join('');
+  $('#pBatSpec').innerHTML = dl([
+    [t('sUsable'), fmt(sys.usable, 1) + ' kWh'],
+    [t('sMods'), cfg.modules + ' × ' + fmt(SP.MOD_KWH) + ' kWh'],
+    [t('sVnom'), fmt(sys.vNom, 1) + ' V'],
+    [t('sPow'), t('upTo', fmt(sys.pBatt, 1))],
+    [t('sEncl'), 'IP65']
+  ]);
+  $('#pw').innerHTML = r.s1.allowed.map(p => '<li><button type="button" class="chip" data-p="' + p + '" aria-pressed="' + (p === st.D) + '">' + fmt(p, 1) + ' kW' + (p === r.D ? ' <span class="star" aria-label="' + t('recAria') + '">★</span>' : '') + '</button></li>').join('');
   const vs = SP.variants(st.D, cfg);
-  $('#vr').innerHTML = vs.map(v => '<button type="button" class="vb" data-m="' + v.inv.model + '" aria-pressed="' + (v.inv.model === st.model) + '"><span>' + v.inv.model + '</span><small>' + v.inv.mppt + ' MPPT po ' + v.inv.mpptA + ' A · bateria ' + v.inv.battA + ' A' + (v.inv.gen ? ' · agregat' : '') + '</small><span class="vp">magazyn do ' + fmt(v.sys.pBatt, 1) + ' kW</span></button>').join('');
+  $('#vr').innerHTML = vs.map(v => '<button type="button" class="vb" data-m="' + v.inv.model + '" aria-pressed="' + (v.inv.model === st.model) + '"><span>' + v.inv.model + '</span><small>' + t('varDesc', v.inv.mppt, v.inv.mpptA, v.inv.battA, v.inv.gen) + '</small><span class="vp">' + t('varPow', fmt(v.sys.pBatt, 1)) + '</span></button>').join('');
   const min = r.s2.cfg.modules, nx = SP.nextTotal(st.total, 1), nxCfg = SP.configFor(nx);
-  $('#bv').innerHTML = '<b>' + fmt(sys.kwh) + ' kWh</b><span>' + MOD(cfg.modules) + ' · min. ' + fmt(r.s2.Emin) + ' kWh</span>';
+  $('#bv').innerHTML = '<b>' + fmt(sys.kwh) + ' kWh</b><span>' + t('bvSub', MOD(cfg.modules), fmt(r.s2.Emin)) + '</span>';
   $('#bm').disabled = st.total <= min;
   $('#bp').disabled = nx === st.total || !SP.system(inv, nxCfg).towersOk;
   const h = SP.upgradeHint(inv, cfg), tip = $('#tip');
   tip.hidden = !h;
-  if (h) tip.innerHTML = '<p>+' + MOD(h.cfg.modules - cfg.modules) + ' (' + fmt(h.sys.kwh) + ' kWh, ' + (h.cfg.towers > 1 ? h.cfg.towers + ' × S' + h.cfg.perTower : 'S' + h.cfg.perTower) + '): moc ładowania do ' + fmt(h.sys.pBatt, 1) + ' kW' + (h.cur.combiner && !h.sys.combiner ? ', bez skrzynki łączeniowej' : '') + '.</p><button type="button" class="btn sec" id="tipGo">Zastosuj</button>';
-  // weryfikacja
+  if (h) tip.innerHTML = '<p>' + t('tip', MOD(h.cfg.modules - cfg.modules), fmt(h.sys.kwh), h.cfg.towers > 1 ? h.cfg.towers + ' × S' + h.cfg.perTower : 'S' + h.cfg.perTower, fmt(h.sys.pBatt, 1), h.cur.combiner && !h.sys.combiner) + '</p><button type="button" class="btn sec" id="tipGo">' + t('apply') + '</button>';
   const ch = SP.checks(st.A, st.B == null ? Infinity : st.B, st.C, inv, cfg);
   const val = {
     AD: fmt(st.A) + ' ≤ ' + fmt(inv.kw, 1) + ' kW', DC: fmt(inv.kw, 1) + ' ≤ ' + fmt(st.C) + ' kWp', E: fmt(sys.kwh) + ' ≥ ' + fmt(r.s2.Emin) + ' kWh',
-    DB: st.B == null ? 'nie podano' : fmt(inv.kw, 1) + ' ≤ ' + fmt(st.B) + ' kW', CB: st.B == null ? 'nie podano' : fmt(st.C) + ' ≤ ' + fmt(st.B) + ' kW', PV: fmt(st.C) + ' ≤ ' + fmt(inv.pvMax, 1) + ' kWp', PME: '≥ 10 i ≥ ' + fmt(2 * st.C) + ' kWh'
+    DB: st.B == null ? t('notGiven') : fmt(inv.kw, 1) + ' ≤ ' + fmt(st.B) + ' kW', CB: st.B == null ? t('notGiven') : fmt(st.C) + ' ≤ ' + fmt(st.B) + ' kW',
+    PV: fmt(st.C) + ' ≤ ' + fmt(inv.pvMax, 1) + ' kWp', PME: t('pmeVal', fmt(2 * st.C))
   };
   ch.forEach(x => { if (!x.ok && val[x.id] && val[x.id].indexOf(' ≤ ') > 0) val[x.id] = val[x.id].replace(' ≤ ', ' > '); });
-  const fail = {
-    DB: 'Moc falownika przekracza moc przyłączeniową – potrzebny wniosek do OSD o zmianę warunków przyłączenia.',
-    CB: 'Moc modułów przekracza moc przyłączeniową – sprawdź warunki zgłoszenia mikroinstalacji w OSD.',
-    PV: 'Moc modułów przekracza dopuszczalne przewymiarowanie tego falownika.', PME: 'Pojemność poniżej kryteriów programu PME2.'
-  };
+  const fail = { DB: t('fDB'), CB: t('fCB'), PV: t('fPV'), PME: t('fPME') };
   const li = x => {
     const na = (x.id === 'DB' || x.id === 'CB') && st.B == null, cls = na ? 'na' : (x.ok ? 'ok' : 'no');
     let act = '';
-    if (x.id === 'DB' && !x.ok && !na) act = '<div class="act"><small style="color:var(--muted)">' + fail.DB + '</small>' + (r.altB && r.altB !== st.D ? ' <button type="button" class="btn link" data-p="' + r.altB + '">Pokaż ' + fmt(r.altB, 1) + ' kW w granicy przyłącza</button>' : '') + '</div>';
+    if (x.id === 'DB' && !x.ok && !na) act = '<div class="act"><small style="color:var(--muted)">' + fail.DB + '</small>' + (r.altB && r.altB !== st.D ? ' <button type="button" class="btn link" data-p="' + r.altB + '">' + t('altB', fmt(r.altB, 1)) + '</button>' : '') + '</div>';
     else if (!x.ok && !na && fail[x.id]) act = '<div class="act"><small style="color:var(--muted)">' + fail[x.id] + '</small></div>';
-    return '<li class="' + cls + '"><span class="ic" aria-hidden="true">' + (na ? '–' : (x.ok ? '✓' : '!')) + '</span><span class="tx">' + x.label + '<small>' + x.text + '</small></span><span class="rl">' + val[x.id] + '</span>' + act + '</li>';
+    return '<li class="' + cls + '"><span class="ic" aria-hidden="true">' + (na ? '–' : (x.ok ? '✓' : '!')) + '</span><span class="tx">' + (x.id === 'E' ? t('lE') : x.label) + '<small>' + t('c' + x.id) + '</small></span><span class="rl">' + val[x.id] + '</span>' + act + '</li>';
   };
   $('#chkH').innerHTML = ch.filter(x => x.hard).map(li).join('');
   $('#chkS').innerHTML = ch.filter(x => !x.hard).map(li).join('');
-  // uzasadnienie
-  const rv = r.variants[0].inv, w = [];
-  w.push('<p><b style="font-weight:500">Etap I.</b> Największy falownik ze zbioru D spełniający A ≤ D ≤ C (' + fmt(st.A) + ' kW ≤ D ≤ ' + fmt(st.C) + ' kWp) ma moc ' + fmt(r.D, 1) + ' kW.' + (r.s1.allowed.length > 1 ? ' Mniejsze dopuszczalne moce: ' + r.s1.allowed.slice(0, -1).map(p => fmt(p, 1)).join(', ') + ' kW.' : '') + '</p>');
-  w.push('<p>W tej mocy rekomendowany jest wariant ' + rv.seriesName + ': ' + (rv.battA >= 50 ? 'prąd baterii ' + rv.battA + ' A daje pełną moc ładowania magazynu' : 'najwyższa moc ładowania magazynu') + (rv.mpptA >= 20 ? ', wejścia MPPT ' + rv.mpptA + ' A przyjmą moduły dużej mocy' : '') + (rv.gen ? ', a port GEN pozwala dołączyć agregat' : '') + '.</p>');
-  w.push('<p><b style="font-weight:500">Etap II.</b> Magazyn musi mieć co najmniej 2,2 × ' + fmt(st.C) + ' = ' + fmt(r.s2.Emin) + ' kWh. Najmniejsza konfiguracja AP-H spełniająca ten warunek to ' + r.s2.cfg.modules + ' × 5,12 kWh = ' + fmt(r.s2.cfg.modules * SP.MOD_KWH) + ' kWh.</p>');
-  $('#why').innerHTML = w.join('');
-  // komponenty
-  const bom = [[inv.model + ' – falownik hybrydowy', inv.code, 1], ['APH5.0 – moduł baterii 5,12 kWh', 'HBP00510051-00-06-60-AP', cfg.modules], ['APH5.0-C – sterownik wieży (BCU)', 'HBC00000000-00-02-60-AP', cfg.towers]];
-  if (sys.combiner) bom.push(['Sol-CB50-HB – skrzynka łączeniowa wież', 'CB10050-40-00-60-P', sys.combiner]);
-  $('#bom').innerHTML = bom.map(b => '<tr><td>' + b[0] + '<br><code>' + b[1] + '</code></td><td>' + b[2] + ' szt.</td></tr>').join('');
+  const rv = r.variants[0].inv;
+  $('#why').innerHTML = t('why1', fmt(st.A), fmt(st.C), fmt(r.D, 1), r.s1.allowed.length > 1 ? r.s1.allowed.slice(0, -1).map(p => fmt(p, 1)).join(', ') : '') +
+    t('why2', rv.seriesName, rv.battA, rv.mpptA, rv.gen) + t('why3', fmt(st.C), fmt(r.s2.Emin), r.s2.cfg.modules, fmt(r.s2.cfg.modules * SP.MOD_KWH));
+  const bom = [[inv.model + t('bInv'), inv.code, 1], [t('bMod'), 'HBP00510051-00-06-60-AP', cfg.modules], [t('bBcu'), 'HBC00000000-00-02-60-AP', cfg.towers]];
+  if (sys.combiner) bom.push([t('bCb'), 'CB10050-40-00-60-P', sys.combiner]);
+  $('#bom').innerHTML = bom.map(b => '<tr><td>' + b[0] + '<br><code>' + b[1] + '</code></td><td>' + b[2] + t('pcs') + '</td></tr>').join('');
   drawSys(inv, cfg, sys);
   $('#copybox').hidden = true;
 }
 function renderNone(r) {
-  const s1 = r.s1, L = [];
-  const why = {
-    AgtC: 'Moc obecnego falownika (A = ' + fmt(st.A) + ' kW) jest większa niż łączna moc modułów (C = ' + fmt(st.C) + ' kWp), więc warunków A ≤ D i D ≤ C nie da się spełnić jednocześnie. Sprawdź wprowadzone dane.',
-    Csmall: 'Łączna moc modułów (C = ' + fmt(st.C) + ' kWp) jest mniejsza niż najmniejszy falownik hybrydowy w zbiorze D (5 kW), więc warunek D ≤ C nie jest spełniony.',
-    Abig: 'Obecny falownik ma moc ' + fmt(st.A) + ' kW, a zbiór D obejmuje falowniki hybrydowe do 30 kW, więc warunek A ≤ D nie jest spełniony.',
-    gap: 'W ofercie nie ma falownika hybrydowego o mocy od ' + fmt(st.A) + ' kW (A) do ' + fmt(st.C) + ' kWp (C).'
-  };
+  const s1 = r.s1, list = [];
+  const why = { AgtC: t('AgtC', fmt(st.A), fmt(st.C)), Csmall: t('Csmall', fmt(st.C)), Abig: t('Abig', fmt(st.A)), gap: t('gap', fmt(st.A), fmt(st.C)) };
   $('#noneWhy').textContent = why[s1.reason];
-  if (s1.below != null) L.push('Najbliższy mniejszy model: ' + fmt(s1.below, 1) + ' kW – nie spełnia A ≤ D.');
-  if (s1.above != null) L.push('Najbliższy większy model: ' + fmt(s1.above, 1) + ' kW – nie spełnia D ≤ C.');
-  if (r.s2.cfg) L.push('Wymagana pojemność magazynu dla tej instalacji: co najmniej ' + fmt(r.s2.Emin) + ' kWh (2,2 × C).');
-  $('#noneList').innerHTML = L.map(t => '<li>' + t + '</li>').join('');
+  if (s1.below != null) list.push(t('nBelow', fmt(s1.below, 1)));
+  if (s1.above != null) list.push(t('nAbove', fmt(s1.above, 1)));
+  if (r.s2.cfg) list.push(t('nCap', fmt(r.s2.Emin)));
+  $('#noneList').innerHTML = list.map(x => '<li>' + x + '</li>').join('');
 }
 function drawSys(inv, cfg, sys) {
   const k = cfg.towers, m = cfg.perTower, n = Math.min(k, 4), tw = n > 2 ? 36 : 40, gp = 8, x0 = 112, base = 222, mh = 10, mg = 1.6;
   let T = '';
-  for (let t = 0; t < n; t++) {
-    const x = x0 + t * (tw + gp);
+  for (let i2 = 0; i2 < n; i2++) {
+    const x = x0 + i2 * (tw + gp);
     for (let i = 0; i < m; i++) { const y = base - (i + 1) * (mh + mg); T += '<rect x="' + x + '" y="' + y + '" width="' + tw + '" height="' + mh + '" rx="2" class="mod"/><rect x="' + (x + 5) + '" y="' + (y + 4) + '" width="' + (tw - 10) + '" height="2" rx="1" class="modl"/>'; }
     T += '<rect x="' + x + '" y="' + (base - m * (mh + mg) - 13) + '" width="' + tw + '" height="12" rx="3" class="bcu"/>';
   }
@@ -694,23 +905,24 @@ function drawSys(inv, cfg, sys) {
     '<circle cx="358" cy="40" r="27" fill="#FF254F" opacity=".12"/><circle cx="358" cy="40" r="16" fill="url(#sun)"/>' +
     '<path class="roof" d="M4 104 152 24 312 104z"/><rect class="wall" x="16" y="104" width="284" height="124"/>' +
     '<g transform="translate(152 24) rotate(26.57)">' + P + '</g>' +
-    '<text class="t" x="162" y="16">Moduły PV · ' + fmt(st.C) + ' kWp</text>' +
+    '<text class="t" x="162" y="16">' + t('pvLbl', fmt(st.C)) + '</text>' +
     '<path class="cab" stroke="url(#cg)" d="M150 62 100 104v18H58v16"/>' +
     '<rect class="inv" x="30" y="138" width="56" height="74" rx="7"/><rect x="30" y="138" width="56" height="10" rx="7" fill="#fff" opacity=".18"/>' +
     '<use href="#sp-iso" x="47" y="154" width="22" height="22" style="color:#fff"/><text class="tw" x="58" y="200" text-anchor="middle">' + fmt(inv.kw, 1) + ' kW</text>' +
     '<path class="cab" stroke="url(#cg)" d="M86 196h' + (x0 - 86) + '"/>' + T +
-    '<text class="t" x="' + (rx + 8) + '" y="' + (top + 20) + '">AP-H · ' + fmt(sys.kwh) + ' kWh</text>' + (k > 4 ? '<text class="t" x="' + (rx + 8) + '" y="' + (top + 34) + '">' + k + ' ' + pl(k, 'wieża', 'wieże', 'wież') + '</text>' : '') +
+    '<text class="t" x="' + (rx + 8) + '" y="' + (top + 20) + '">AP-H · ' + fmt(sys.kwh) + ' kWh</text>' + (k > 4 ? '<text class="t" x="' + (rx + 8) + '" y="' + (top + 34) + '">' + TOW(k) + '</text>' : '') +
     '<path class="gr" d="M0 228h420"/><path class="cab" stroke="var(--muted)" stroke-dasharray="3 4" d="M58 212v22h330v-6"/>' +
-    '<path class="gr" d="M388 228V88M374 98h28M378 108h20"/><text class="t" x="388" y="78" text-anchor="middle">Sieć' + (st.B != null ? ' · ' + fmt(st.B) + ' kW' : '') + '</text></svg>';
+    '<path class="gr" d="M388 228V88M374 98h28M378 108h20"/><text class="t" x="388" y="78" text-anchor="middle">' + t('grid') + (st.B != null ? ' · ' + fmt(st.B) + ' kW' : '') + '</text></svg>';
 }
 function summary() {
   const c = cur(), r = st.r;
-  return ['Dobór zestawu Solplanet – modernizacja instalacji PV',
-    'Dane: obecny falownik ' + fmt(st.A) + ' kW · moc przyłączeniowa ' + (st.B == null ? 'nie podano' : fmt(st.B) + ' kW') + ' · moduły ' + fmt(st.C) + ' kWp',
-    'Falownik hybrydowy: ' + c.inv.model + ' (' + fmt(c.inv.kw, 1) + ' kW, seria ' + c.inv.seriesName + ')',
-    'Magazyn energii: AP-H APH5.0-S' + c.cfg.perTower + (c.cfg.towers > 1 ? ' × ' + c.cfg.towers : '') + ' – ' + fmt(c.sys.kwh) + ' kWh (' + c.cfg.modules + ' × APH5.0 + ' + c.cfg.towers + ' × APH5.0-C' + (c.sys.combiner ? ' + ' + c.sys.combiner + ' × Sol-CB50-HB' : '') + ')',
-    'Moc ładowania i rozładowania: do ' + fmt(c.sys.pBatt, 1) + ' kW',
-    'Założenia: A ≤ D ✓ · D ≤ C ✓ · E ≥ 2,2 × C (' + fmt(r.s2.Emin) + ' kWh) ✓'].join('\n');
+  const parts = c.cfg.modules + ' × APH5.0 + ' + c.cfg.towers + ' × APH5.0-C' + (c.sys.combiner ? ' + ' + c.sys.combiner + ' × Sol-CB50-HB' : '');
+  return [t('sum0'),
+    t('sum1', fmt(st.A), st.B == null ? t('notGiven') : fmt(st.B) + ' kW', fmt(st.C)),
+    t('sum2', c.inv.model, fmt(c.inv.kw, 1), c.inv.seriesName),
+    t('sum3', cfgName(c.cfg), fmt(c.sys.kwh), parts),
+    t('sum4', fmt(c.sys.pBatt, 1)),
+    t('sum5', fmt(r.s2.Emin))].join('\n');
 }
 $('#app').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -721,15 +933,17 @@ $('#app').addEventListener('click', e => {
   else if (b.id === 'restore') { st.r = null; renderResult(); }
   else if (b.id === 'copy') {
     const txt = summary();
-    const fallback = () => { const box = $('#copybox'); box.value = txt; box.hidden = false; box.focus(); box.select(); toast('Zaznaczono tekst – skopiuj go ręcznie'); };
-    try { navigator.clipboard.writeText(txt).then(() => toast('Skopiowano podsumowanie'), fallback); } catch (err) { fallback(); }
+    const fallback = () => { const box = $('#copybox'); box.value = txt; box.hidden = false; box.focus(); box.select(); toast(t('copyManual')); };
+    try { navigator.clipboard.writeText(txt).then(() => toast(t('copied')), fallback); } catch (err) { fallback(); }
   }
-  else if (b.id === 'reset' || b.id === 'reset2') { st.A = st.B = st.C = null; st.Bskip = false; st.r = null; save(); ['A', 'B', 'C'].forEach(f => setInput(f, null)); $('#cN').value = ''; $('#cW').value = ''; go('krok-1'); }
+  else if (b.id === 'reset' || b.id === 'reset2') { st.A = st.B = st.C = null; st.Bskip = false; st.r = null; save(); ['A', 'B', 'C'].forEach(f => setInput(f, null)); $('#cN').value = ''; $('#cW').value = ''; calcText(); go('krok-1'); }
 });
 
-load(); ['A', 'B', 'C'].forEach(f => setInput(f, st[f]));
+L = detectLang();
+applyStatic(); buildChips(); load(); ['A', 'B', 'C'].forEach(f => setInput(f, st[f])); calcText();
 show(location.hash.slice(1) || 'krok-1'); show.ready = true;
 }
+
 </script>
 <script>try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}</script>
 </body>
